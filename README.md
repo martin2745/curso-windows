@@ -1,6 +1,10 @@
 # Curso de Windows 11
 
 <p align="center">
+  <img alt="Logo de Windows" src="./imagenes/recursos/logo_windows.png" width="200">
+</p>
+
+<p align="center">
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white">
   <img alt="Windows PowerShell 5.1" src="https://img.shields.io/badge/Windows%20PowerShell-5.1-5391FE?style=for-the-badge&logo=powershell&logoColor=white">
   <img alt="10 documentos de apuntes" src="https://img.shields.io/badge/apuntes-10-123a6b?style=for-the-badge">

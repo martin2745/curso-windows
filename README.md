@@ -3,27 +3,26 @@
 <p align="center">
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white">
   <img alt="Windows PowerShell 5.1" src="https://img.shields.io/badge/Windows%20PowerShell-5.1-5391FE?style=for-the-badge&logo=powershell&logoColor=white">
-  <img alt="17 documentos de apuntes" src="https://img.shields.io/badge/apuntes-17-123a6b?style=for-the-badge">
+  <img alt="10 documentos de apuntes" src="https://img.shields.io/badge/apuntes-10-123a6b?style=for-the-badge">
   <img alt="Máquinas virtuales" src="https://img.shields.io/badge/laboratorio-VirtualBox-ff7a59?style=for-the-badge">
 </p>
 
 Apuntes, prácticas y laboratorios para aprender a **usar y administrar Windows 11**, desde la instalación hasta la automatización de tareas con **PowerShell**. Todo está escrito en Markdown para leerse directamente en GitHub, con ejemplos sobre una máquina virtual con Windows 11.
 
-El curso se organiza en cinco partes:
+El curso se organiza en cuatro partes:
 
 | Parte | Qué contiene | Temas |
 |---|---|:-:|
-| [I. Fundamentos y laboratorio](#parte-i-fundamentos-y-laboratorio) | Windows como sistema propietario y montaje de la máquina virtual. | 1 a 2 |
-| [II. Instalación y arranque](#parte-ii-instalación-y-arranque) | Discos, instalación de Windows 11, arranque y recuperación. | 3 a 5 |
-| [III. Uso del entorno](#parte-iii-uso-del-entorno) | El escritorio y el Explorador de archivos. | 6 a 7 |
-| [IV. Administración](#parte-iv-administración) | Usuarios, red, software, seguridad, copias y monitorización. | 8 a 12 |
-| [V. Línea de comandos](#parte-v-línea-de-comandos) | CMD y scripting con PowerShell. | 13 a 17 |
+| [I. Instalación y fundamentos](#parte-i-instalación-y-fundamentos) | Instalación en una máquina virtual y qué es Windows. | 0 a 1 |
+| [II. Almacenamiento](#parte-ii-almacenamiento) | Discos, particiones, RAID, Storage Spaces, cuotas y cifrado. | 2, 3 y 6 |
+| [III. Uso y administración](#parte-iii-uso-y-administración) | Interfaz, Explorador, usuarios, grupos, permisos y gestión de equipos. | 4, 5 y 7 |
+| [IV. Línea de comandos](#parte-iv-línea-de-comandos) | CMD, PowerShell y scripts. | 8 a 9 |
 
 > [!TIP]
 > Los temas están numerados en el orden recomendado de estudio. Cada apartado indica cómo **llegar a la herramienta** (atajo de teclado, ruta de Configuración o comando) y marca con un recuadro **Captura** qué debe verse en pantalla.
 
 > [!NOTE]
-> Estado del curso: los 17 temas y sus tareas están disponibles. Las capturas de pantalla están marcadas en cada apunte (`Captura NN-MM`) con la forma de obtenerlas.
+> Estado del curso: los 10 temas (del 00 al 09) y sus tareas están disponibles. Las capturas de pantalla están marcadas en cada apunte (`Captura NN-MM`) con la forma de obtenerlas. El tema 00 ya incluye sus capturas reales.
 
 ---
 
@@ -37,89 +36,55 @@ Es el sistema de escritorio más extendido y la base de la mayoría de los equip
 
 ## Apuntes de Windows
 
-### Parte I. Fundamentos y laboratorio
+### Parte I. Instalación y fundamentos
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
+| 00 | [Instalación de Windows 11](./apuntes/00_Instalacion_de_Windows_11.md) | Primera práctica: ISO oficial, creación de la VM en VirtualBox, instalación paso a paso, configuración inicial sin Internet, ajustes del laboratorio, instantáneas y clonación, y cortafuegos por interfaz para permitir el ping. | Disponible |
 | 01 | [Windows como sistema propietario](./apuntes/01_Windows_Como_Sistema_Propietario.md) | Software propietario y libre, licencias OEM, Retail y por volumen, activación, evolución hasta Windows 11, fin del soporte de Windows 10 y ediciones. | Disponible |
-| 02 | [Montar el laboratorio: una máquina virtual con Windows 11](./apuntes/02_Laboratorio_Maquina_Virtual_Windows_11.md) | VirtualBox (instalación, creación de la VM con EFI, TPM y Secure Boot), modos de red, instantáneas, clonación, Guest Additions y `VBoxManage`. | Disponible |
 
-### Parte II. Instalación y arranque
-
-| | Documento | De qué trata | Estado |
-|:-:|---|---|:-:|
-| 03 | [Discos, particiones y sistemas de archivos](./apuntes/03_Discos_Particiones_y_Sistemas_de_Archivos.md) | MBR y GPT, BIOS y UEFI, particiones que crea Windows 11, NTFS, FAT32, exFAT y ReFS, y `diskpart`. | Disponible |
-| 04 | [Instalación de Windows 11](./apuntes/04_Instalacion_de_Windows_11.md) | ISO oficial, fases de la instalación, cuenta Microsoft o local, tareas posteriores y arranque dual con Linux. | Disponible |
-| 05 | [Arranque y recuperación](./apuntes/05_Arranque_y_Recuperacion.md) | UEFI, Windows Boot Manager y BCD, `msconfig`, modo seguro y entorno de recuperación (`bootrec`, `bcdedit`, `sfc` y `DISM`). | Disponible |
-
-### Parte III. Uso del entorno
+### Parte II. Almacenamiento
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 06 | [El escritorio de Windows 11](./apuntes/06_El_Escritorio_de_Windows_11.md) | Menú Inicio, barra de tareas, Configuración rápida, Snap Layouts, escritorios virtuales y atajos de teclado. | Disponible |
-| 07 | [El Explorador de archivos](./apuntes/07_El_Explorador_de_Archivos.md) | Interfaz, carpetas del sistema y perfil de usuario, bibliotecas, opciones de carpeta, búsqueda, compresión y OneDrive. | Disponible |
+| 02 | [Discos, particiones y sistemas de archivos](./apuntes/02_Discos_Particiones_y_Sistemas_de_Archivos.md) | MBR y GPT, BIOS y UEFI, particiones que crea Windows 11, NTFS, FAT32, exFAT y ReFS, y `diskpart`. | Disponible |
+| 03 | [RAID, Storage Spaces y almacenamiento en red](./apuntes/03_RAID_Storage_Spaces_y_Almacenamiento.md) | Discos básicos y dinámicos, niveles RAID, Espacios de almacenamiento, DAS, NAS y SAN, y cuotas de disco. | Disponible |
+| 06 | [Cifrado: EFS, BitLocker y TPM](./apuntes/06_Cifrado_EFS_BitLocker_y_TPM.md) | TPM, cifrado de archivos con EFS, cifrado de volúmenes con BitLocker y claves de recuperación. | Disponible |
 
-### Parte IV. Administración
-
-| | Documento | De qué trata | Estado |
-|:-:|---|---|:-:|
-| 08 | [Usuarios, grupos y permisos](./apuntes/08_Usuarios_Grupos_y_Permisos.md) | SID y token de acceso, cuentas y grupos, `lusrmgr.msc`, `net user`, cmdlets y CSV, perfiles, UAC, directivas, derechos de usuario, permisos NTFS, `icacls`, `Get-Acl` y diagnóstico de «Acceso denegado». | Disponible |
-| 09 | [Red y recursos compartidos](./apuntes/09_Red_y_Recursos_Compartidos.md) | Perfil de red, carpetas compartidas, permisos de recurso y NTFS, rutas UNC, `net use`, impresoras y cortafuegos. | Disponible |
-| 10 | [Software, actualizaciones y seguridad](./apuntes/10_Software_Actualizaciones_y_Seguridad.md) | Microsoft Store y `winget`, Windows Update, Seguridad de Windows, BitLocker, TPM y Secure Boot. | Disponible |
-| 11 | [Copias de seguridad y restauración](./apuntes/11_Copias_de_Seguridad_y_Restauracion.md) | Historial de archivos, imagen del sistema, puntos de restauración, Restablecer este PC y regla 3-2-1. | Disponible |
-| 12 | [Monitorización](./apuntes/12_Monitorizacion.md) | Administrador de tareas, Monitor de recursos y de rendimiento, Visor de eventos y `msinfo32`. | Disponible |
-
-### Parte V. Línea de comandos
+### Parte III. Uso y administración
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 13 | [CMD](./apuntes/13_El_Simbolo_del_Sistema_CMD.md) | Windows Terminal, comandos de archivos, `robocopy`, redirecciones, variables, procesos, red, códigos de salida y lectura de `.bat`. | Disponible |
-| 14 | [Introducción a PowerShell](./apuntes/14_Introduccion_a_PowerShell.md) | Cmdlets, ayuda, objetos y tubería, `Where-Object`, `Select-Object`, exportar datos, proveedores, módulos, política de ejecución y equivalencias con CMD y Linux. | Disponible |
-| 15 | [Scripts en PowerShell](./apuntes/15_Scripts_en_PowerShell.md) | Crear y ejecutar guiones, variables y tipos, cadenas, operadores, `param`, entrada y salida, fechas, archivos y CSV. | Disponible |
-| 16 | [Estructuras de control y funciones](./apuntes/16_Estructuras_de_Control_y_Funciones.md) | `if`, `switch`, arrays, tablas hash, bucles, menús, funciones avanzadas, ámbito y alta de usuarios desde un CSV. | Disponible |
-| 17 | [Errores, módulos y automatización](./apuntes/17_Errores_Modulos_y_Programador_de_Tareas.md) | `try / catch`, registros, depuración, módulos propios, PowerShell Remoting y Programador de tareas (`Register-ScheduledTask`). | Disponible |
+| 04 | [Interfaz y Explorador de archivos](./apuntes/04_Interfaz_y_Explorador_de_Archivos.md) | Escritorio, menú Inicio, Configuración, Explorador, carpetas del sistema, perfil de usuario y variables de entorno. | Disponible |
+| 05 | [Usuarios, grupos y permisos](./apuntes/05_Usuarios_Grupos_y_Permisos.md) | SID y token de acceso, cuentas y grupos, `lusrmgr.msc`, `net user`, cmdlets locales, UAC, directivas de contraseña, permisos NTFS, herencia, `icacls` y receta de «Acceso denegado». | Disponible |
+| 07 | [Gestión de equipos](./apuntes/07_Gestion_de_Equipos.md) | Directivas de grupo locales, Sysprep, Winget y Chocolatey, y tareas programadas. | Disponible |
 
-> [!NOTE]
-> Se trabaja con **PowerShell** y no con archivos por lotes (`.bat`). Los guiones `.bat` solo se estudian lo imprescindible para poder leer los heredados, dentro del tema 13.
+### Parte IV. Línea de comandos
+
+| | Documento | De qué trata | Estado |
+|:-:|---|---|:-:|
+| 08 | [CMD y PowerShell](./apuntes/08_CMD_y_PowerShell.md) | Terminal, comandos básicos de CMD, ficheros por lotes, cmdlets, objetos y tubería, filtros, exportación y política de ejecución. | Disponible |
+| 09 | [Scripts en PowerShell](./apuntes/09_Scripts_en_PowerShell.md) | Guiones, variables, parámetros, condicionales, bucles, funciones, gestión de errores y registros. | Disponible |
 
 ---
 
 ## Tareas de Windows
 
-Cada tarea tiene el **enunciado** y la **solución** en documentos separados, igual que en el curso de Linux. Conviene intentarla primero y consultar la solución después. Cada uno de los 17 temas tiene al menos una tarea.
-
-### Instalación y arranque
+Cada tarea tiene el **enunciado** y la **solución** en documentos separados, igual que en el curso de Linux. Conviene intentarla primero y consultar la solución después.
 
 | | Tarea | Enunciado | Solución |
 |:-:|---|:-:|:-:|
+| 0.1 | Creación de la plantilla de Windows 11 | [Ver](./apuntes/tareas/tarea0.1/0.1_tarea.md) | [Ver](./apuntes/tareas/tarea0.1/0.1_solucion.md) |
 | 1.1 | Ficha técnica de Windows y análisis de licencias | [Ver](./apuntes/tareas/tarea1.1/1.1_tarea.md) | [Ver](./apuntes/tareas/tarea1.1/1.1_solucion.md) |
-| 2.1 | Montar el laboratorio con VirtualBox | [Ver](./apuntes/tareas/tarea2.1/2.1_tarea.md) | [Ver](./apuntes/tareas/tarea2.1/2.1_solucion.md) |
-| 3.1 | Práctica de particionado con diskpart y PowerShell | [Ver](./apuntes/tareas/tarea3.1/3.1_tarea.md) | [Ver](./apuntes/tareas/tarea3.1/3.1_solucion.md) |
-| 4.1 | Instalación de Windows 11 y hoja de registro | [Ver](./apuntes/tareas/tarea4.1/4.1_tarea.md) | [Ver](./apuntes/tareas/tarea4.1/4.1_solucion.md) |
-| 5.1 | Reparación del arranque y de los archivos del sistema | [Ver](./apuntes/tareas/tarea5.1/5.1_tarea.md) | [Ver](./apuntes/tareas/tarea5.1/5.1_solucion.md) |
-
-### Administración
-
-| | Tarea | Enunciado | Solución |
-|:-:|---|:-:|:-:|
-| 6.1 | Dominar el escritorio de Windows 11 | [Ver](./apuntes/tareas/tarea6.1/6.1_tarea.md) | [Ver](./apuntes/tareas/tarea6.1/6.1_solucion.md) |
-| 7.1 | Trabajar con el Explorador de archivos | [Ver](./apuntes/tareas/tarea7.1/7.1_tarea.md) | [Ver](./apuntes/tareas/tarea7.1/7.1_solucion.md) |
-| 8.1 | Usuarios, grupos y permisos NTFS | [Ver](./apuntes/tareas/tarea8.1/8.1_tarea.md) | [Ver](./apuntes/tareas/tarea8.1/8.1_solucion.md) |
-| 8.2 | Permisos NTFS avanzados | [Ver](./apuntes/tareas/tarea8.2/8.2_tarea.md) | [Ver](./apuntes/tareas/tarea8.2/8.2_solucion.md) |
-| 9.1 | Recursos compartidos entre dos equipos | [Ver](./apuntes/tareas/tarea9.1/9.1_tarea.md) | [Ver](./apuntes/tareas/tarea9.1/9.1_solucion.md) |
-| 10.1 | Software, actualizaciones y seguridad | [Ver](./apuntes/tareas/tarea10.1/10.1_tarea.md) | [Ver](./apuntes/tareas/tarea10.1/10.1_solucion.md) |
-| 11.1 | Copias de seguridad y restauración | [Ver](./apuntes/tareas/tarea11.1/11.1_tarea.md) | [Ver](./apuntes/tareas/tarea11.1/11.1_solucion.md) |
-| 12.1 | Monitorización del sistema | [Ver](./apuntes/tareas/tarea12.1/12.1_tarea.md) | [Ver](./apuntes/tareas/tarea12.1/12.1_solucion.md) |
-
-### Línea de comandos y PowerShell
-
-| | Tarea | Enunciado | Solución |
-|:-:|---|:-:|:-:|
-| 13.1 | Administración básica desde CMD | [Ver](./apuntes/tareas/tarea13.1/13.1_tarea.md) | [Ver](./apuntes/tareas/tarea13.1/13.1_solucion.md) |
-| 14.1 | Primeros pasos con PowerShell | [Ver](./apuntes/tareas/tarea14.1/14.1_tarea.md) | [Ver](./apuntes/tareas/tarea14.1/14.1_solucion.md) |
-| 15.1 | Mi primer guion de administración | [Ver](./apuntes/tareas/tarea15.1/15.1_tarea.md) | [Ver](./apuntes/tareas/tarea15.1/15.1_solucion.md) |
-| 16.1 | Estructuras de control y funciones | [Ver](./apuntes/tareas/tarea16.1/16.1_tarea.md) | [Ver](./apuntes/tareas/tarea16.1/16.1_solucion.md) |
-| 17.1 | Errores, registros y tareas programadas | [Ver](./apuntes/tareas/tarea17.1/17.1_tarea.md) | [Ver](./apuntes/tareas/tarea17.1/17.1_solucion.md) |
+| 2.1 | Práctica de particionado con diskpart y PowerShell | [Ver](./apuntes/tareas/tarea2.1/2.1_tarea.md) | [Ver](./apuntes/tareas/tarea2.1/2.1_solucion.md) |
+| 3.1 | Volúmenes con RAID, Storage Spaces y cuotas | [Ver](./apuntes/tareas/tarea3.1/3.1_tarea.md) | [Ver](./apuntes/tareas/tarea3.1/3.1_solucion.md) |
+| 4.1 | Interfaz y Explorador de archivos | [Ver](./apuntes/tareas/tarea4.1/4.1_tarea.md) | [Ver](./apuntes/tareas/tarea4.1/4.1_solucion.md) |
+| 5.1 | Usuarios, grupos y permisos NTFS | [Ver](./apuntes/tareas/tarea5.1/5.1_tarea.md) | [Ver](./apuntes/tareas/tarea5.1/5.1_solucion.md) |
+| 5.2 | Permisos NTFS avanzados | [Ver](./apuntes/tareas/tarea5.2/5.2_tarea.md) | [Ver](./apuntes/tareas/tarea5.2/5.2_solucion.md) |
+| 6.1 | Cifrado con EFS y BitLocker | [Ver](./apuntes/tareas/tarea6.1/6.1_tarea.md) | [Ver](./apuntes/tareas/tarea6.1/6.1_solucion.md) |
+| 7.1 | Directivas locales, software y tareas programadas | [Ver](./apuntes/tareas/tarea7.1/7.1_tarea.md) | [Ver](./apuntes/tareas/tarea7.1/7.1_solucion.md) |
+| 8.1 | Primeros pasos con CMD y PowerShell | [Ver](./apuntes/tareas/tarea8.1/8.1_tarea.md) | [Ver](./apuntes/tareas/tarea8.1/8.1_solucion.md) |
+| 9.1 | Mi primer guion de administración | [Ver](./apuntes/tareas/tarea9.1/9.1_tarea.md) | [Ver](./apuntes/tareas/tarea9.1/9.1_solucion.md) |
 
 ---
 
@@ -158,7 +123,7 @@ Las cajas redondeadas son carpetas; las rectangulares, documentos.
 
 ## Agradecimientos
 
-Los temas de PowerShell (14 a 17) toman como referencia los materiales del curso **Comandos e desenvolvemento de scripts en Bash e PowerShell** de FProfes (Platega), adaptados y ampliados a Windows 11. Se expresa el agradecimiento a sus autores.
+El tema 00 (instalación de Windows 11) y los temas de PowerShell (8 y 9) toman como referencia los materiales del curso **Comandos e desenvolvemento de scripts en Bash e PowerShell** de FProfes (Platega), adaptados y ampliados a Windows 11. Se expresa el agradecimiento a sus autores.
 
 ---
 

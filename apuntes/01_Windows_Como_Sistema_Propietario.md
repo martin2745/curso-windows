@@ -148,7 +148,7 @@ Para montar el laboratorio del curso no hace falta comprar licencias. Hay dos v�
 - **Windows 11 Enterprise de evaluación**: Microsoft ofrece una imagen ISO de prueba, de **90 días**, en su *Evaluation Center*. Incluye todas las funciones de la edición Enterprise, que son un superconjunto de las de Pro.
 - **Licencias educativas del centro**: si el centro tiene un programa académico de Microsoft, se puede descargar la ISO de Windows 11 Education y usar las claves que facilite la administración del centro.
 
-> **Recuerda:** En el tema 2 se monta la máquina virtual. Una licencia de evaluación se puede **rearmar** un número limitado de veces; conviene hacer una **instantánea** de la máquina recién instalada para volver a ella si caduca.
+> **Recuerda:** En el tema 0 se monta la máquina virtual. Una licencia de evaluación se puede **rearmar** un número limitado de veces; conviene hacer una **instantánea** de la máquina recién instalada para volver a ella si caduca.
 
 ---
 
@@ -263,7 +263,7 @@ La diferencia más relevante en el curso es la que hay entre **Home** y **Pro**,
 | Memoria RAM máxima | 128 GB | 2 TB |
 | Procesadores físicos (sockets) | 1 | 2 |
 
-> **Importante:** Si el equipo anfitrión del aula o el tuyo propio es **Home**, no verás varias de las herramientas que se usan en los temas de administración (`lusrmgr.msc`, `gpedit.msc`, Escritorio remoto entrante). Para esos temas, usa una **máquina virtual con Windows 11 Pro o Enterprise** (tema 2).
+> **Importante:** Si el equipo anfitrión del aula o el tuyo propio es **Home**, no verás varias de las herramientas que se usan en los temas de administración (`lusrmgr.msc`, `gpedit.msc`, Escritorio remoto entrante). Para esos temas, usa una **máquina virtual con Windows 11 Pro o Enterprise** (tema 0).
 
 Hay una forma directa de comprobar esa diferencia en el equipo: intentar abrir herramientas que solo existen en Pro.
 
@@ -305,7 +305,7 @@ Hay tres vías, de la más visual a la más útil para guiones.
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, OSArchitecture
 ```
 
-`Get-CimInstance` consulta la información del sistema, `Select-Object` filtra los campos que interesan y la tubería (`|`) pasa la salida de un comando al siguiente, como se verá con detalle en el tema 14.
+`Get-CimInstance` consulta la información del sistema, `Select-Object` filtra los campos que interesan y la tubería (`|`) pasa la salida de un comando al siguiente, como se verá con detalle en el tema 8.
 
 | Campo | Descripción |
 |---|---|
@@ -338,13 +338,13 @@ Se puede **actualizar** de una edición a otra superior sin reinstalar, por ejem
 >
 > **Debe verse:** las opciones para cambiar la clave de producto o ir a la tienda para actualizar.
 
-> **Nota:** Pasar a una edición **inferior** (de Pro a Home) no es una actualización: requiere reinstalar el sistema. Antes de actualizar, conviene hacer una copia de seguridad (tema 11).
+> **Nota:** Pasar a una edición **inferior** (de Pro a Home) no es una actualización: requiere reinstalar el sistema. Antes de actualizar, conviene hacer una copia de seguridad.
 
 ---
 
 ## 5. Práctica guiada: ficha de tu equipo
 
-Antes de pasar al laboratorio, conviene dejar **documentado** el equipo con el que se va a trabajar. Esta hoja se repetirá en el tema 4 al terminar la instalación.
+Antes de pasar al laboratorio, conviene dejar **documentado** el equipo con el que se va a trabajar. Conviene repetirla en la plantilla del tema 0 al terminar la instalación.
 
 1. Abre `winver` y anota la versión y la compilación.
 2. En **Configuración > Sistema > Acerca de**, anota la edición, el procesador y la RAM.

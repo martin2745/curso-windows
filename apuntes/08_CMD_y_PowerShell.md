@@ -1,0 +1,289 @@
+# La línea de comandos: CMD y PowerShell
+
+## Índice
+
+1. [CMD y PowerShell: qué son](#1-cmd-y-powershell-qué-son)
+2. [Abrir la consola](#2-abrir-la-consola)
+3. [Comandos básicos de CMD](#3-comandos-básicos-de-cmd)
+   - [Navegar y gestionar archivos](#31-navegar-y-gestionar-archivos)
+   - [Redirecciones y tuberías](#32-redirecciones-y-tuberías)
+   - [Información, procesos y red](#33-información-procesos-y-red)
+   - [Ficheros por lotes (.bat)](#34-ficheros-por-lotes-bat)
+4. [PowerShell: cmdlets y ayuda](#4-powershell-cmdlets-y-ayuda)
+5. [Objetos y tubería](#5-objetos-y-tubería)
+6. [Filtrar, ordenar y exportar](#6-filtrar-ordenar-y-exportar)
+7. [Administración con cmdlets](#7-administración-con-cmdlets)
+8. [Política de ejecución](#8-política-de-ejecución)
+9. [Equivalencias entre CMD, PowerShell y Linux](#9-equivalencias-entre-cmd-powershell-y-linux)
+
+---
+
+## 1. CMD y PowerShell: qué son
+
+Windows tiene dos intérpretes de comandos:
+
+| | CMD (`cmd.exe`) | PowerShell |
+|---|---|---|
+| Origen | Heredado de MS-DOS. | Creado por Microsoft en 2006 para administrar sistemas. |
+| Procesa | **Texto**. | **Objetos** con propiedades y métodos. |
+| Scripts | `.bat` o `.cmd`, limitados. | `.ps1`, un lenguaje completo con funciones y errores. |
+| Dónde se usa | Entornos de recuperación, instalador, equipos antiguos. | Administración diaria y automatización. |
+
+En este curso se trabaja con **Windows PowerShell 5.1**, la versión que **viene instalada** en Windows 11. Existe también **PowerShell 7**, multiplataforma y de instalación aparte, con casi los mismos comandos.
+
+> **Recuerda:** Aunque el trabajo diario se hace en PowerShell, CMD sigue siendo necesario: funciona en el **entorno de recuperación** y en el instalador (`Shift + F10`), y muchas herramientas clásicas (`ipconfig`, `ping`, `diskpart`, `icacls`) se usan igual en las dos consolas.
+
+---
+
+## 2. Abrir la consola
+
+| Forma | Cómo |
+|---|---|
+| **Terminal de Windows** | Clic derecho sobre Inicio (`Win + X`) y **Terminal**. Es la aplicación moderna con pestañas, donde se ejecuta PowerShell, CMD o Linux. |
+| **Ejecutar** | `Win + R`, escribe `cmd` o `powershell`. |
+| **Desde el Explorador** | Escribe `cmd` o `powershell` en la barra de direcciones: se abre en esa carpeta. |
+| **Como administrador** | `Win + X`, **Terminal (administrador)**, o `Ctrl + Mayús + Intro` desde el cuadro de búsqueda de Inicio. |
+
+Una consola con permisos elevados lleva **Administrador** en el título. Muchos comandos de administración (usuarios, discos, servicios) solo funcionan así.
+
+> **Captura 08-01** · `imagenes/capturas/tema08/08-01_terminal_administrador.png`
+>
+> **Cómo obtenerla:** pulsa `Win + X` y elige **Terminal (administrador)**; acepta el aviso del UAC.
+>
+> **Debe verse:** la ventana de Terminal con la palabra **Administrador** en la barra de título y el prompt de PowerShell.
+
+---
+
+## 3. Comandos básicos de CMD
+
+### 3.1. Navegar y gestionar archivos
+
+El prompt `C:\Users\admin>` indica la **unidad** y la **carpeta actual**. Los comandos siguientes sirven en CMD y, casi todos, también en PowerShell (que los trata como alias):
+
+| Comando | Descripción |
+|---|---|
+| `dir` | Lista el contenido de la carpeta (`/a` incluye ocultos, `/s` recursivo). |
+| `cd ruta` | Cambia de carpeta. `cd ..` sube un nivel; `cd /d D:\Datos` cambia también de unidad. |
+| `mkdir carpeta` | Crea una carpeta. |
+| `copy origen destino` | Copia archivos. |
+| `move origen destino` | Mueve o renombra. |
+| `ren viejo nuevo` | Cambia el nombre. |
+| `del archivo` | Borra archivos. |
+| `rmdir /s /q carpeta` | Borra una carpeta con todo su contenido. |
+| `type archivo` | Muestra el contenido de un archivo de texto. |
+| `attrib +h archivo` | Cambia atributos (`+h` oculto, `+r` solo lectura). |
+| `robocopy origen destino /E` | Copia robusta de carpetas (también `/MIR` para espejo). |
+
+Los **comodines** `*` (cualquier texto) y `?` (un carácter) sirven para elegir varios archivos: `del *.tmp`. Las rutas con espacios van entre **comillas**: `cd "C:\Program Files"`. Para ayuda, `comando /?`.
+
+> **Advertencia:** `del` y `rmdir /s` **no usan la Papelera**: lo borrado no se recupera. `robocopy /MIR` **elimina** del destino lo que no esté en el origen.
+
+### 3.2. Redirecciones y tuberías
+
+| Símbolo | Descripción |
+|---|---|
+| `>` | Envía la salida a un archivo, **sobrescribiéndolo**. |
+| `>>` | Añade la salida al final de un archivo. |
+| `2>` | Redirige los **errores**. |
+| `\|` | La **tubería**: la salida de un comando es la entrada del siguiente. |
+| `&&` | Ejecuta el segundo comando solo si el primero tuvo éxito. |
+
+```powershell
+ipconfig /all > C:\Temp\red.txt
+dir C:\Windows | find "log"
+```
+
+### 3.3. Información, procesos y red
+
+| Comando | Descripción |
+|---|---|
+| `systeminfo` | Edición, versión, memoria, hotfixes y configuración del equipo. |
+| `hostname`, `whoami` | Nombre del equipo y usuario actual (`whoami /groups` muestra sus grupos). |
+| `tasklist`, `taskkill /pid 1234 /f` | Lista procesos y termina uno. |
+| `sc query`, `net start`, `net stop servicio` | Consulta, inicia y para servicios. |
+| `ipconfig /all`, `ipconfig /flushdns` | Configuración IP completa y vaciado de la caché DNS. |
+| `ping 192.168.56.10`, `tracert`, `nslookup` | Conectividad, ruta y resolución de nombres. |
+| `netstat -ano` | Conexiones y puertos abiertos, con el PID del proceso. |
+| `chkdsk`, `sfc /scannow` | Comprueba el disco y repara archivos de sistema. |
+
+### 3.4. Ficheros por lotes (.bat)
+
+Un **fichero por lotes** (`.bat` o `.cmd`) es un archivo de texto con comandos de CMD, uno por línea, que se ejecutan en orden. Se sigue encontrando en equipos antiguos, en scripts de inicio y en instaladores, así que conviene saber **leerlo**:
+
+```bat
+@echo off
+echo Copia de seguridad en curso...
+robocopy C:\Datos D:\Copia /E
+if %errorlevel% leq 7 (echo Copia correcta) else (echo Hubo errores)
+pause
+```
+
+| Elemento | Descripción |
+|---|---|
+| `@echo off` | No muestra cada comando al ejecutarlo. |
+| `echo` | Escribe un mensaje. |
+| `%errorlevel%` | **Código de salida** del último comando (0 suele ser éxito; `robocopy` usa de 0 a 7 como éxito). |
+| `pause` | Espera una tecla. |
+| `rem` o `::` | Comentario. |
+
+> **Nota:** Para escribir automatizaciones nuevas se usa PowerShell (tema 9): es más claro, controla los errores y trabaja con objetos.
+
+---
+
+## 4. PowerShell: cmdlets y ayuda
+
+Los comandos de PowerShell se llaman **cmdlets** y siguen el patrón **Verbo-Sustantivo**: `Get-Process`, `Set-Location`, `New-Item`, `Remove-Item`. Los verbos son siempre los mismos (`Get`, `Set`, `New`, `Remove`, `Start`, `Stop`), lo que hace fácil adivinar un comando.
+
+Para descubrir y entender comandos:
+
+```powershell
+Get-Command *service*
+Get-Help Get-Service -Examples
+Update-Help
+```
+
+| Cmdlet | Descripción |
+|---|---|
+| `Get-Command` | Busca comandos por nombre (admite comodines). |
+| `Get-Help cmdlet` | Muestra la ayuda. Opciones: `-Examples`, `-Full`, `-Online`. |
+| `Update-Help` | Descarga la ayuda completa (como administrador y con Internet). |
+| `Get-Member` | Muestra las propiedades y métodos de un objeto (apartado 5). |
+
+Muchos cmdlets tienen **alias** cortos: `ls` o `dir` son `Get-ChildItem`; `cd` es `Set-Location`; `cat` es `Get-Content`; `cls` es `Clear-Host`. La tecla `Tab` completa nombres de cmdlets, parámetros y rutas.
+
+Los **parámetros** modifican el comportamiento y llevan guion: `Get-ChildItem -Path C:\Windows -Recurse`. Hay parámetros comunes a todos los cmdlets que cambian algo: `-WhatIf` (muestra qué haría **sin hacerlo**), `-Confirm` (pide confirmación) y `-Verbose`.
+
+> **Recuerda:** Antes de ejecutar un cmdlet destructivo, prueba con `-WhatIf`: `Remove-Item C:\Datos\* -Recurse -WhatIf`.
+
+---
+
+## 5. Objetos y tubería
+
+En CMD, un comando devuelve **texto**. En PowerShell devuelve **objetos**: elementos con propiedades (datos) y métodos (acciones). Un `Get-Process` no devuelve líneas de texto, sino objetos proceso con `Name`, `Id`, `CPU`, `WorkingSet`...
+
+```powershell
+Get-Process | Get-Member
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, Id
+```
+
+La **tubería** (`|`) pasa los **objetos** de un cmdlet al siguiente, sin convertirlos a texto. Así se encadenan operaciones:
+
+| Cmdlet | Qué hace |
+|---|---|
+| `Where-Object` | **Filtra** los objetos que cumplen una condición. |
+| `Select-Object` | **Elige** propiedades (`-Property`) o cuántos objetos (`-First`, `-Last`). |
+| `Sort-Object` | **Ordena** por una propiedad (`-Descending`). |
+| `Group-Object` | **Agrupa** por una propiedad y cuenta. |
+| `Measure-Object` | **Cuenta o calcula** (suma, media, máximo). |
+| `ForEach-Object` | Ejecuta un bloque para **cada** objeto. |
+
+> **Captura 08-02** · `imagenes/capturas/tema08/08-02_pipeline.png`
+>
+> **Cómo obtenerla:** en PowerShell, ejecuta `Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, Id`.
+>
+> **Debe verse:** una tabla de cinco procesos con las columnas Name, CPU e Id.
+
+---
+
+## 6. Filtrar, ordenar y exportar
+
+Para filtrar se usan los **operadores de comparación**, que van con guion:
+
+| Operador | Significado |
+|---|---|
+| `-eq`, `-ne` | Igual, distinto. |
+| `-gt`, `-ge`, `-lt`, `-le` | Mayor, mayor o igual, menor, menor o igual. |
+| `-like`, `-notlike` | Coincide con un patrón con comodines (`*.log`). |
+| `-match` | Coincide con una **expresión regular**. |
+| `-and`, `-or`, `-not` | Operadores lógicos. |
+
+En `Where-Object`, el objeto actual se llama `$_`:
+
+```powershell
+Get-Service | Where-Object { $_.Status -eq "Running" -and $_.Name -like "w*" }
+Get-ChildItem C:\Windows\System32 -File | Where-Object Length -gt 10MB | Select-Object Name, Length
+```
+
+La salida se puede **formatear** y **exportar**:
+
+```powershell
+Get-Process | Select-Object Name, Id | Format-Table -AutoSize
+Get-Service | Export-Csv C:\Temp\servicios.csv -NoTypeInformation
+Get-Process | ConvertTo-Json | Out-File C:\Temp\procesos.json
+Get-Process | Out-File C:\Temp\procesos.txt
+```
+
+| Cmdlet | Descripción |
+|---|---|
+| `Format-Table`, `Format-List` | Muestran la salida en tabla o en lista (con `-Property *`, todas las propiedades). |
+| `Export-Csv` | Guarda objetos en un CSV. `Import-Csv` los lee de nuevo como objetos. |
+| `ConvertTo-Json`, `ConvertTo-Html` | Convierte objetos a JSON o a una página HTML. |
+| `Out-File` | Guarda la salida como texto. |
+| `Out-GridView` | Muestra los datos en una ventana filtrable. |
+
+> **Importante:** Los cmdlets `Format-*` producen texto para **mostrar**: deben ir **al final** de la tubería. Si después se quiere seguir procesando, hay que hacerlo antes de formatear.
+
+---
+
+## 7. Administración con cmdlets
+
+Los cmdlets de uso más habitual para administrar un equipo:
+
+| Área | Cmdlets |
+|---|---|
+| **Archivos** | `Get-ChildItem`, `New-Item`, `Copy-Item`, `Move-Item`, `Remove-Item`, `Get-Content`, `Set-Content`. |
+| **Procesos** | `Get-Process`, `Start-Process`, `Stop-Process`. |
+| **Servicios** | `Get-Service`, `Start-Service`, `Stop-Service`, `Restart-Service`, `Set-Service`. |
+| **Discos** | `Get-Disk`, `Get-Partition`, `Get-Volume` (tema 2). |
+| **Usuarios y grupos** | `Get-LocalUser`, `New-LocalUser`, `Get-LocalGroup`, `Add-LocalGroupMember` (tema 5). |
+| **Permisos** | `Get-Acl`, `Set-Acl` (tema 5). |
+| **Red** | `Get-NetIPAddress`, `Get-NetAdapter`, `Test-Connection`, `New-NetFirewallRule`. |
+| **Sistema** | `Get-ComputerInfo`, `Rename-Computer`, `Restart-Computer`, `Get-HotFix`. |
+
+PowerShell trata otros almacenes como si fueran unidades: el **registro** (`HKLM:` y `HKCU:`), los **certificados** (`Cert:`) y las **variables de entorno** (`Env:`). Los mismos cmdlets sirven para todos:
+
+```powershell
+Get-ChildItem HKLM:\SOFTWARE\Microsoft | Select-Object -First 5
+Get-ChildItem Env:
+```
+
+> **Nota:** `Get-ChildItem` sobre `HKLM:` lista claves del registro, igual que sobre `C:` lista archivos. Es la idea de los **proveedores** (*PSDrives*): una misma interfaz para almacenes distintos.
+
+---
+
+## 8. Política de ejecución
+
+Por defecto, Windows PowerShell **no ejecuta guiones** `.ps1` (los comandos escritos a mano sí). Es una medida de seguridad llamada **política de ejecución**:
+
+```powershell
+Get-ExecutionPolicy
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+| Política | Efecto |
+|---|---|
+| `Restricted` | No se ejecuta ningún guion (valor por defecto en Windows cliente). |
+| `RemoteSigned` | Se ejecutan los guiones locales; los descargados deben estar firmados. **Recomendada** para el trabajo normal. |
+| `AllSigned` | Todos los guiones deben estar firmados. |
+| `Bypass` | No se bloquea nada y no hay avisos. Solo para pruebas. |
+
+> **Advertencia:** La política de ejecución **no es una barrera de seguridad**: se evita fácilmente, y solo evita ejecuciones accidentales. No cambies a `Bypass` para resolver un problema sin saber qué guion vas a ejecutar.
+
+---
+
+## 9. Equivalencias entre CMD, PowerShell y Linux
+
+| Tarea | CMD | PowerShell | Linux |
+|---|---|---|---|
+| Listar | `dir` | `Get-ChildItem` (`ls`) | `ls` |
+| Cambiar de carpeta | `cd` | `Set-Location` (`cd`) | `cd` |
+| Mostrar un archivo | `type` | `Get-Content` (`cat`) | `cat` |
+| Copiar | `copy` | `Copy-Item` | `cp` |
+| Borrar | `del` | `Remove-Item` | `rm` |
+| Procesos | `tasklist` | `Get-Process` | `ps` |
+| Terminar un proceso | `taskkill` | `Stop-Process` | `kill` |
+| Buscar texto | `find`, `findstr` | `Select-String` | `grep` |
+| Configuración de red | `ipconfig` | `Get-NetIPAddress` | `ip a` |
+| Variables | `%VAR%` | `$env:VAR` | `$VAR` |
+
+> **Recuerda:** En PowerShell muchos alias de Linux (`ls`, `cat`, `cp`) existen, pero **no son** los programas de Linux: son alias de cmdlets, y sus opciones son distintas.

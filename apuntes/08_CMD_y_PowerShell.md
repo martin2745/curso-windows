@@ -9,6 +9,7 @@
    - [Redirecciones y tuberías](#32-redirecciones-y-tuberías)
    - [Información, procesos y red](#33-información-procesos-y-red)
    - [Ficheros por lotes (.bat)](#34-ficheros-por-lotes-bat)
+   - [Personalizar la consola](#35-personalizar-la-consola)
 4. [PowerShell: cmdlets y ayuda](#4-powershell-cmdlets-y-ayuda)
 5. [Objetos y tubería](#5-objetos-y-tubería)
 6. [Filtrar, ordenar y exportar](#6-filtrar-ordenar-y-exportar)
@@ -73,8 +74,34 @@ El prompt `C:\Users\admin>` indica la **unidad** y la **carpeta actual**. Los co
 | `type archivo` | Muestra el contenido de un archivo de texto. |
 | `attrib +h archivo` | Cambia atributos (`+h` oculto, `+r` solo lectura). |
 | `robocopy origen destino /E` | Copia robusta de carpetas (también `/MIR` para espejo). |
+| `xcopy origen destino /E` | Copia carpetas con sus subcarpetas, incluidas las vacías. Si el destino existe, pregunta si sobrescribir (`S`, `N` o `T` para todo). |
+| `tree` y `tree /f` | Dibuja el árbol de carpetas; con `/f` incluye también los archivos. |
+| `comp archivo1 archivo2` | Compara dos archivos y avisa si tienen **tamaños diferentes** o contenido distinto. |
+| `copy con archivo.txt` | Crea un archivo escribiendo su contenido en la consola. Se termina con `Ctrl + Z` e Intro. |
+
+Varias carpetas se pueden crear con una sola orden indicando todas las rutas, por ejemplo `mkdir INFORMATICA INFORMATICA\SMR1 INFORMATICA\SMR2`. Además, `md` y `rd` son abreviaturas de `mkdir` y `rmdir`.
+
+Con `dir` se controla cómo se muestra el resultado mediante conmutadores que se pueden combinar:
+
+| Conmutador | Descripción |
+|---|---|
+| `/o-n` | Ordena por nombre en orden **inverso** (`/o` ordena; `n` nombre, `s` tamaño, `d` fecha; el signo `-` invierte el orden). |
+| `/ah` | Muestra solo los archivos **ocultos** (`/a` filtra por atributo, `h` oculto). |
+| `/s` | Recorre también las **subcarpetas**. |
+
+`find "texto" archivo` busca una cadena dentro de un archivo, y `attrib -h archivo` quita el atributo de oculto.
 
 Los **comodines** `*` (cualquier texto) y `?` (un carácter) sirven para elegir varios archivos: `del *.tmp`. Las rutas con espacios van entre **comillas**: `cd "C:\Program Files"`. Para ayuda, `comando /?`.
+
+```powershell
+mkdir INFORMATICA INFORMATICA\SMR1 INFORMATICA\FPB1
+cd INFORMATICA
+copy con fichero1.txt
+type fichero1.txt > CopiaFichero1.txt
+tree /f
+```
+
+Este ejemplo crea tres carpetas, escribe un archivo directamente desde la consola, hace una copia con una redirección y comprueba el resultado dibujando el árbol con los archivos.
 
 > **Advertencia:** `del` y `rmdir /s` **no usan la Papelera**: lo borrado no se recupera. `robocopy /MIR` **elimina** del destino lo que no esté en el origen.
 
@@ -127,6 +154,22 @@ pause
 | `rem` o `::` | Comentario. |
 
 > **Nota:** Para escribir automatizaciones nuevas se usa PowerShell (tema 9): es más claro, controla los errores y trabaja con objetos.
+
+### 3.5. Personalizar la consola
+
+Además de ejecutar órdenes, CMD permite cambiar el aspecto de la ventana. Estos cambios solo duran **mientras la ventana está abierta**.
+
+| Comando | Descripción |
+|---|---|
+| `ver` | Muestra la versión de Windows (por ejemplo, `10.0.26100`; la compilación coincide con la de `winver`). |
+| `date /t` y `time /t` | Muestran la fecha y la hora **sin pedir que se cambien**. |
+| `title texto` | Cambia el título de la ventana. |
+| `color 06` | Cambia los colores: el primer dígito es el **fondo** y el segundo, el **texto** (`color /?` lista los 16 valores). |
+| `prompt $p$g` | Cambia el aspecto del símbolo del sistema. `$p` es la ruta actual, `$g` el signo `>` y `$d` la fecha; `prompt $p$g` restaura el estándar. |
+| `cls` | Limpia la pantalla. |
+| `help` | Lista los comandos de CMD; `help comando` explica uno. |
+
+> **Nota:** `prompt $d` muestra la fecha como prompt. Si se prueba, se restaura después con `prompt $p$g`.
 
 ---
 

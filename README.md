@@ -17,16 +17,16 @@ El curso se organiza en cuatro partes:
 
 | Parte | Qué contiene | Temas |
 |---|---|:-:|
-| [I. Instalación y fundamentos](#parte-i-instalación-y-fundamentos) | Instalación en una máquina virtual y qué es Windows. | 0 a 1 |
-| [II. Almacenamiento](#parte-ii-almacenamiento) | Discos, particiones, RAID, Storage Spaces, cuotas y cifrado. | 2, 3 y 6 |
-| [III. Uso y administración](#parte-iii-uso-y-administración) | Interfaz, Explorador, usuarios, grupos, permisos y gestión de equipos. | 4, 5 y 7 |
-| [IV. Línea de comandos](#parte-iv-línea-de-comandos) | CMD, PowerShell y scripts. | 8 a 9 |
+| [I. Instalación, fundamentos e interfaz](#parte-i-instalación-fundamentos-e-interfaz) | Plantilla de Windows 11 en una máquina virtual, qué es Windows y manejo de la interfaz. | 0 a 2 |
+| [II. Almacenamiento](#parte-ii-almacenamiento) | Discos, particiones, sistemas de archivos, RAID, Storage Spaces, almacenamiento en red y cuotas. | 3 y 4 |
+| [III. Seguridad y administración](#parte-iii-seguridad-y-administración) | Usuarios, grupos, permisos NTFS, cifrado y gestión de equipos. | 5 a 7 |
+| [IV. Línea de comandos](#parte-iv-línea-de-comandos) | CMD, PowerShell y scripts. | 8 y 9 |
 
 > [!TIP]
 > Los temas están numerados en el orden recomendado de estudio. Cada apartado indica cómo **llegar a la herramienta** (atajo de teclado, ruta de Configuración o comando) y marca con un recuadro **Captura** qué debe verse en pantalla.
 
 > [!NOTE]
-> Estado del curso: los 10 temas (del 00 al 09) y sus tareas están disponibles. Las capturas de pantalla están marcadas en cada apunte (`Captura NN-MM`) con la forma de obtenerlas. El tema 00 ya incluye sus capturas reales.
+> Estado del curso: los 10 temas (del 00 al 09) y sus tareas están disponibles. El tema 00 incluye ya sus capturas reales (`imagenes/capturas/tema00/`); en los demás, las capturas siguen marcadas en el texto con la forma de obtenerlas. Los apuntes de RAID y de permisos NTFS incluyen diagramas en `imagenes/recursos/`.
 
 ---
 
@@ -40,34 +40,34 @@ Es el sistema de escritorio más extendido y la base de la mayoría de los equip
 
 ## Apuntes de Windows
 
-### Parte I. Instalación y fundamentos
+### Parte I. Instalación, fundamentos e interfaz
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 00 | [Instalación de Windows 11](./apuntes/00_Instalacion_de_Windows_11.md) | Primera práctica: ISO oficial, creación de la VM en VirtualBox, instalación paso a paso, configuración inicial sin Internet, ajustes del laboratorio, instantáneas y clonación, y cortafuegos por interfaz para permitir el ping. | Disponible |
+| 00 | [Instalación de Windows 11: creación de la plantilla](./apuntes/00_Instalacion_de_Windows_11.md) | Creación de la plantilla en VirtualBox: máquina virtual, instalación, configuración inicial sin Internet, optimización con `gpedit.msc`, Guest Additions, instantánea y cortafuegos para permitir el ping. | Disponible |
 | 01 | [Windows como sistema propietario](./apuntes/01_Windows_Como_Sistema_Propietario.md) | Software propietario y libre, licencias OEM, Retail y por volumen, activación, evolución hasta Windows 11, fin del soporte de Windows 10 y ediciones. | Disponible |
+| 02 | [Interfaz de Windows 11 y Explorador de archivos](./apuntes/02_Interfaz_y_Explorador_de_Archivos.md) | Escritorio, menú Inicio y menú `Win + X`, Configuración, consolas `.msc`, Explorador, carpetas del sistema, perfil de usuario y variables de entorno (incluido `PATH`). | Disponible |
 
 ### Parte II. Almacenamiento
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 02 | [Discos, particiones y sistemas de archivos](./apuntes/02_Discos_Particiones_y_Sistemas_de_Archivos.md) | MBR y GPT, BIOS y UEFI, particiones que crea Windows 11, NTFS, FAT32, exFAT y ReFS, y `diskpart`. | Disponible |
-| 03 | [RAID, Storage Spaces y almacenamiento en red](./apuntes/03_RAID_Storage_Spaces_y_Almacenamiento.md) | Discos básicos y dinámicos, niveles RAID, Espacios de almacenamiento, DAS, NAS y SAN, y cuotas de disco. | Disponible |
-| 06 | [Cifrado: EFS, BitLocker y TPM](./apuntes/06_Cifrado_EFS_BitLocker_y_TPM.md) | TPM, cifrado de archivos con EFS, cifrado de volúmenes con BitLocker y claves de recuperación. | Disponible |
+| 03 | [Discos, particiones y sistemas de archivos](./apuntes/03_Discos_Particiones_y_Sistemas_de_Archivos.md) | BIOS y UEFI, MBR y GPT, tipos de partición, NTFS, FAT, exFAT y ReFS, `diskpart` y PowerShell. | Disponible |
+| 04 | [RAID, Storage Spaces y almacenamiento en red](./apuntes/04_RAID_Storage_Spaces_y_Almacenamiento.md) | Discos básicos y dinámicos, niveles RAID con diagramas, Espacios de almacenamiento, DAS, NAS y SAN, y cuotas de disco. | Disponible |
 
-### Parte III. Uso y administración
+### Parte III. Seguridad y administración
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 04 | [Interfaz y Explorador de archivos](./apuntes/04_Interfaz_y_Explorador_de_Archivos.md) | Escritorio, menú Inicio, Configuración, Explorador, carpetas del sistema, perfil de usuario y variables de entorno. | Disponible |
-| 05 | [Usuarios, grupos y permisos](./apuntes/05_Usuarios_Grupos_y_Permisos.md) | SID y token de acceso, cuentas y grupos, `lusrmgr.msc`, `net user`, cmdlets locales, UAC, directivas de contraseña, permisos NTFS, herencia, `icacls` y receta de «Acceso denegado». | Disponible |
+| 05 | [Usuarios, grupos y permisos](./apuntes/05_Usuarios_Grupos_y_Permisos.md) | SID y token de acceso, cuentas y grupos, `net user`, UAC, directivas de contraseña, permisos NTFS (con la matriz de permisos especiales), herencia, `icacls` y diagnóstico de «Acceso denegado». | Disponible |
+| 06 | [Cifrado: EFS, BitLocker y TPM](./apuntes/06_Cifrado_EFS_BitLocker_y_TPM.md) | TPM, cifrado de archivos con EFS, cifrado de volúmenes con BitLocker y claves de recuperación. | Disponible |
 | 07 | [Gestión de equipos](./apuntes/07_Gestion_de_Equipos.md) | Directivas de grupo locales, Sysprep, Winget y Chocolatey, y tareas programadas. | Disponible |
 
 ### Parte IV. Línea de comandos
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 08 | [CMD y PowerShell](./apuntes/08_CMD_y_PowerShell.md) | Terminal, comandos básicos de CMD, ficheros por lotes, cmdlets, objetos y tubería, filtros, exportación y política de ejecución. | Disponible |
+| 08 | [La línea de comandos: CMD y PowerShell](./apuntes/08_CMD_y_PowerShell.md) | Terminal, comandos de CMD, personalización de la consola, ficheros por lotes, cmdlets, objetos y tubería, filtros, exportación y política de ejecución. | Disponible |
 | 09 | [Scripts en PowerShell](./apuntes/09_Scripts_en_PowerShell.md) | Guiones, variables, parámetros, condicionales, bucles, funciones, gestión de errores y registros. | Disponible |
 
 ---
@@ -108,7 +108,7 @@ flowchart LR
     AT --> AT3(["recursos/<br/>ficheros de apoyo"])
 
     IMG --> IMG1(["capturas/temaNN/<br/>capturas de cada tema"])
-    IMG --> IMG2(["recursos/<br/>logotipos y esquemas"])
+    IMG --> IMG2(["recursos/<br/>logotipo, diagramas RAID y matriz de permisos"])
 ```
 
 Las cajas redondeadas son carpetas; las rectangulares, documentos.
@@ -117,7 +117,7 @@ Las cajas redondeadas son carpetas; las rectangulares, documentos.
 
 - Todos los apuntes abren con un **índice** enlazado y se dividen en apartados numerados, para poder citarlos con precisión («apartado 4.2 del documento 01»).
 - Para cada herramienta se indica **cómo llegar a ella**: atajo de teclado (`Win + R`, `Win + X`), ruta en **Configuración** o comando, de modo que se pueda reproducir el paso y hacer la captura.
-- Las **capturas** se marcan con un recuadro que indica el fichero de imagen, el camino para obtenerla y lo que debe verse. Se guardan en `imagenes/capturas/temaNN/` con el nombre `NN-MM_descripcion.png`.
+- Las **capturas** se marcan con un recuadro que indica el fichero de imagen, el camino para obtenerla y lo que debe verse. Se guardan en `imagenes/capturas/temaNN/` con numeración correlativa (`000.png`, `001.png`...).
 - Las explicaciones se apoyan en **ejemplos reales** de PowerShell y de la interfaz gráfica, con la salida que se obtiene.
 - Los avisos se distinguen por su tipo: **Nota**, **Importante**, **Advertencia** y **Recuerda**.
 - Los conceptos que lo necesitan se acompañan de **diagramas** (Mermaid), que GitHub muestra directamente.
@@ -128,6 +128,8 @@ Las cajas redondeadas son carpetas; las rectangulares, documentos.
 ## Agradecimientos
 
 El tema 00 (instalación de Windows 11) y los temas de PowerShell (8 y 9) toman como referencia los materiales del curso **Comandos e desenvolvemento de scripts en Bash e PowerShell** de FProfes (Platega), adaptados y ampliados a Windows 11. Se expresa el agradecimiento a sus autores.
+
+Los temas 3, 4 y 5 se han ampliado con los apuntes *Administración de sistemas Windows* de Academia Pértiga. Los diagramas RAID proceden de un artículo de profesionalreview.com, citado en el tema 4.
 
 ---
 

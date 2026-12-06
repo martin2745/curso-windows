@@ -5,7 +5,8 @@
 1. [Discos básicos y discos dinámicos](#1-discos-básicos-y-discos-dinámicos)
 2. [RAID](#2-raid)
    - [Niveles más usados](#21-niveles-más-usados)
-   - [RAID y copias de seguridad](#22-raid-y-copias-de-seguridad)
+   - [Niveles combinados y menos habituales](#22-niveles-combinados-y-menos-habituales)
+   - [RAID y copias de seguridad](#23-raid-y-copias-de-seguridad)
 3. [Volúmenes dinámicos y RAID por software](#3-volúmenes-dinámicos-y-raid-por-software)
 4. [Espacios de almacenamiento (Storage Spaces)](#4-espacios-de-almacenamiento-storage-spaces)
    - [Conceptos](#41-conceptos)
@@ -30,13 +31,13 @@ En el tema 2 se vio cómo se divide un disco en **particiones**. Windows disting
 
 Un disco dinámico permite que un mismo **volumen** use espacio de **varios discos**. Los tipos de volumen son:
 
-| Volumen | Qué hace | Tolera el fallo de un disco |
-|---|---|---|
-| **Simple** | Usa espacio de un solo disco. Puede ampliarse con espacio libre del mismo disco. | No. |
-| **Distribuido** (*spanned*) | Une espacio de varios discos en un solo volumen grande. | No: si falla un disco se pierde todo. |
-| **Seccionado** (*striped*, RAID 0) | Reparte los datos por franjas entre 2 o más discos. Más velocidad. | No. |
-| **Reflejado** (*mirrored*, RAID 1) | Escribe lo mismo en 2 discos. | Sí. |
-| **RAID 5** | Reparte datos y paridad entre 3 o más discos. | Sí, uno. |
+| Volumen | Qué hace | Tolera el fallo de un disco | Notas |
+|---|---|---|---|
+| **Simple** | Usa espacio de un solo disco. Puede ampliarse con espacio libre del mismo disco. | No. | Un único segmento de un disco. |
+| **Distribuido** (*spanned*) | Une espacio de varios discos en un solo volumen grande. | No: si falla un disco se pierde todo. | De 2 a 32 discos; los datos se guardan **de forma secuencial**. |
+| **Seccionado** (*striped*, RAID 0) | Reparte los datos por franjas entre 2 o más discos. Más velocidad. | No. | Bloques de **64 KB**, de 2 a 32 discos. No sirve para el sistema operativo y no es ampliable. |
+| **Reflejado** (*mirrored*, RAID 1) | Escribe lo mismo en 2 discos. | Sí. | Puede contener la partición del **sistema operativo**. No es ampliable. |
+| **RAID 5** | Reparte datos y paridad entre 3 o más discos. | Sí, uno. | De 3 a 32 discos; solo en **Windows Server**. No sirve para el sistema operativo y no es ampliable. |
 
 > **Advertencia:** En **Windows 11** la creación de volúmenes reflejados y RAID 5 con discos dinámicos puede aparecer **atenuada** según la edición; el conjunto completo es de **Windows Server**. Para tener tolerancia a fallos en un equipo cliente, la herramienta actual son los **Espacios de almacenamiento** (apartado 4). Comprueba siempre qué te ofrece tu edición.
 
@@ -60,22 +61,93 @@ Un disco dinámico permite que un mismo **volumen** use espacio de **varios disc
 
 La **paridad** es un dato calculado a partir de los demás que permite reconstruir la información de un disco que falla. Calcularla cuesta algo de rendimiento en escritura, y reconstruir un disco tarda horas.
 
-```mermaid
-flowchart LR
-    subgraph R0["RAID 0"]
-        A0["Disco 1<br/>A1 A3"] --- B0["Disco 2<br/>A2 A4"]
-    end
-    subgraph R1["RAID 1"]
-        A1["Disco 1<br/>A1 A2"] --- B1["Disco 2<br/>A1 A2"]
-    end
-    subgraph R5["RAID 5"]
-        A5["Disco 1<br/>A1 B1 Pc"] --- B5["Disco 2<br/>A2 Pb B2"] --- C5["Disco 3<br/>Pa A3 B3"]
-    end
-```
+![RAID 0: los datos se reparten en franjas entre los discos](../imagenes/recursos/raid/raid0.png)
+
+*RAID 0: los datos se reparten en franjas entre los discos.*
+
+![RAID 1: cada disco guarda una copia idéntica](../imagenes/recursos/raid/raid1.png)
+
+*RAID 1: cada disco guarda una copia idéntica.*
+
+![RAID 5: datos y paridad (Ap, Bp, Cp) repartidos entre 3 discos](../imagenes/recursos/raid/raid5.png)
+
+*RAID 5: datos y paridad (Ap, Bp, Cp) repartidos entre 3 discos.*
+
+![RAID 6: dos bloques de paridad por franja, en 4 discos](../imagenes/recursos/raid/raid6.png)
+
+*RAID 6: dos bloques de paridad por franja, en 4 discos.*
+
+La **sobrecarga** es la parte del espacio que se dedica a la redundancia:
+
+| Nivel | Sobrecarga |
+|---|---|
+| **RAID 1** | 50 %: solo se aprovecha la mitad. La lectura mejora porque puede hacerse desde varios discos, y la escritura se mantiene. |
+| **RAID 5** | 33 % con 3 discos y 25 % con 4 discos (un disco de cada N se dedica a paridad). |
+| **RAID 6** | N − 2: dos discos se reservan para la paridad. Escribe más despacio que RAID 5. |
 
 > **Importante:** RAID 0 **no es redundante**: al contrario, duplica el riesgo, porque si falla cualquiera de los discos se pierde todo. Se usa solo donde importa la velocidad y los datos se pueden recuperar.
 
-### 2.2. RAID y copias de seguridad
+### 2.2. Niveles combinados y menos habituales
+
+Además de los niveles básicos, existen variantes que combinan varios de ellos:
+
+| Nivel | Discos mínimos | Cómo funciona | Tolera |
+|---|---|---|---|
+| **RAID 5E** | 4 | RAID 5 con un **espacio de reserva distribuido** entre los discos (un disco de reserva repartido, el bloque azul del esquema). No mejora el rendimiento, pero **acorta la reconstrucción**. La letra *E* viene de *Enhanced*. | Un disco. |
+| **RAID 5 con *hot spare*** | 4 | Alternativa parecida: un disco de reserva **agrupado**, activo (*hot spare*) o en espera (*standby*), que entra en acción cuando falla otro. | Un disco. |
+| **RAID 6E** | — | Variante de RAID 6 con un tercer bloque de paridad. | Tres discos. |
+| **RAID 0+1** (01) | 4 | Primero se hace **RAID 0** (franjas) y después se **espejan** esos grupos con RAID 1. | Uno o varios discos del **mismo** grupo, mientras el otro siga completo. |
+| **RAID 1+0** (10) | 4 | Primero se **espejan** parejas de discos y después se reparten en franjas (RAID 0). | Un disco en **cada** espejo. |
+| **RAID 50** | 6 | Nivel principal RAID 0 sobre subniveles RAID 5: reparte datos y paridad. | Un disco por cada subnivel RAID 5. |
+
+![RAID 5E: espacio de reserva distribuido](../imagenes/recursos/raid/raid5e.png)
+
+*RAID 5E: espacio de reserva distribuido entre los cuatro discos.*
+
+![RAID 0+1](../imagenes/recursos/raid/raid01.png)
+
+*RAID 0+1: dos grupos RAID 0 espejados entre sí.*
+
+![RAID 1+0](../imagenes/recursos/raid/raid10.png)
+
+*RAID 1+0 (RAID 10): parejas espejadas repartidas en franjas.*
+
+![RAID 50](../imagenes/recursos/raid/raid50.png)
+
+*RAID 50: franjas (RAID 0) sobre dos grupos RAID 5.*
+
+> **Importante:** **RAID 10** es más robusto que **RAID 0+1**: tolera un fallo en cada espejo, mientras que RAID 0+1 se pierde por completo si falla al menos un disco en cada uno de los dos grupos RAID 0.
+
+Existen además niveles **poco frecuentes** que se estudian por cultura general:
+
+| Nivel | Idea |
+|---|---|
+| **RAID 2** | Reparte los datos a nivel de bit con códigos de corrección de errores en discos dedicados. |
+| **RAID 3** | Franjas a nivel de byte con un **disco de paridad dedicado**. |
+| **RAID 4** | Franjas a nivel de bloque con un **disco de paridad dedicado** (el cuello de botella de RAID 5 desaparece al repartir la paridad). |
+| **RAID 100** y **101** | **RAID 100** es un RAID 0 sobre varios RAID 10. **RAID 101** es otra combinación en varios niveles. Ambos se usan en sistemas muy grandes. |
+
+![RAID 2](../imagenes/recursos/raid/raid2.png)
+
+*RAID 2.*
+
+![RAID 3](../imagenes/recursos/raid/raid3.png)
+
+*RAID 3: disco de paridad dedicado.*
+
+![RAID 4](../imagenes/recursos/raid/raid4.png)
+
+*RAID 4: paridad por bloques en un disco dedicado.*
+
+![RAID 100](../imagenes/recursos/raid/raid100.png)
+
+*RAID 100: RAID 0 sobre varios RAID 10.*
+
+Para calcular la capacidad útil y la tolerancia a fallos de cada nivel existen calculadoras en línea, como las de [ICC](https://www.icc-usa.com/raid-calculator) y [RAID Calculator](https://www.raid-calculator.com/default.aspx).
+
+> **Nota:** Los diagramas de RAID proceden de un artículo de **profesionalreview.com** y se incluyen con fines didácticos.
+
+### 2.3. RAID y copias de seguridad
 
 > **Advertencia:** **RAID no es una copia de seguridad.** Protege contra el fallo físico de un disco, pero no contra borrados accidentales, virus, cifrado por ransomware ni fallos de la controladora: el error se replica en todos los discos al instante. Las copias de seguridad siguen siendo imprescindibles.
 
@@ -135,7 +207,16 @@ Los **Espacios de almacenamiento** son la solución moderna de Windows para agru
 | **Reflejo tridireccional** | 5 | Tres copias; tolera dos fallos. |
 | **Paridad** (*Parity*) | 3 | RAID 5. |
 
-Una ventaja respecto a RAID clásico es el **aprovisionamiento fino** (*thin provisioning*): se puede crear un espacio con un tamaño lógico mayor que el espacio físico disponible, y añadir discos más adelante cuando haga falta.
+Los tipos de resistencia equivalen a RAID así: **Simple** funciona como RAID 0 (máxima capacidad y velocidad, **sin tolerancia a fallos**); **Reflejo** como RAID 1 (con un número impar de discos, como RAID 1E), con **dos copias** (50 % de eficiencia) o **tres copias** (33 %, tolera dos fallos simultáneos); y **Paridad** como RAID 5 (paridad simple, tolera un fallo) o RAID 6 (**paridad doble**, tolera dos fallos).
+
+> **Nota:** El mínimo de discos de cada resistencia depende de la versión de Windows. La tabla anterior recoge los valores habituales; la paridad doble y el reflejo de tres copias necesitan más discos que sus equivalentes RAID teóricos.
+
+Al crear el espacio también se elige el **tipo de aprovisionamiento**:
+
+| Aprovisionamiento | Descripción |
+|---|---|
+| **Fino** (*thin*) | El espacio del disco virtual **crece según se necesita**, hasta el límite definido. Aprovecha mejor el grupo, porque no reserva capacidad innecesaria, y permite crear un espacio con un tamaño lógico **mayor que el espacio físico disponible** y añadir discos más adelante. |
+| **Fijo** (*fixed*) | El espacio total se **reserva por completo** desde el principio, se use o no. Da mejor rendimiento en algunos casos y garantiza que el espacio siempre estará disponible para ese volumen. |
 
 ### 4.2. Crear un espacio desde la interfaz
 
@@ -182,6 +263,20 @@ Más allá del disco del propio equipo, hay tres formas de conectar el almacenam
 | **NAS** | *Network Attached Storage* | Por la **red** (Ethernet). | **Archivos**: carpetas compartidas por SMB o NFS. | Un servidor de ficheros; una caja NAS doméstica. |
 | **SAN** | *Storage Area Network* | Red **dedicada** de alta velocidad (Fibre Channel o iSCSI). | **Bloques** a varios servidores. | Cabinas de discos de un centro de datos. |
 
+Las características de cada uno:
+
+| | **DAS** | **NAS** | **SAN** |
+|---|---|---|---|
+| **Conexión** | Directa al servidor. | A través de una red (Ethernet). | A través de una red dedicada. |
+| **Protocolos** | SCSI, SAS, SATA, Fibre Channel. | CIFS (SMB), NFS, FTP, TFTP. | Fibre Channel o iSCSI. |
+| **Escalabilidad** | Limitada. | Moderada. | Alta. |
+| **Rendimiento** | Alto. | Variable. | Muy alto. |
+| **Uso típico** | Ordenadores personales y servidores individuales. | Pequeñas empresas y almacenamiento compartido de archivos. | Centros de datos y servidores que necesitan muchos discos. |
+
+- **DAS:** se conecta al servidor mediante un **HBA** (*Host Bus Adapter*, como una tarjeta SCSI) o, en un ordenador de sobremesa, directamente a la placa base con un cable SATA o por USB. Se configura desde la BIOS/UEFI o con el software de la controladora.
+- **NAS:** puede integrar varios discos para aumentar la capacidad y suele usar **RAID** para ganar seguridad y rendimiento. Se configura asignándole una **IP** y los permisos de acceso mediante una interfaz web.
+- **SAN:** a diferencia del DAS, el almacenamiento **no es local sino remoto**. Requiere hardware específico, como HBA de Fibre Channel y *switches* especializados, y se configura mediante **zonificación** en los *switches* o, en el caso de iSCSI, con **targets** (el almacenamiento que se ofrece) e **initiators** (el servidor que lo usa).
+
 La diferencia clave es **bloques frente a archivos**: con DAS y SAN, el equipo recibe un disco crudo y pone él su sistema de archivos; con NAS, el servidor entrega ya las carpetas con sus permisos. Compartir una carpeta de Windows con otros equipos convierte ese equipo en un pequeño NAS.
 
 ---
@@ -218,6 +313,14 @@ fsutil quota query D:
 | `quota modify D: umbral límite usuario` | Fija el nivel de advertencia y el límite, **en bytes**, para un usuario. |
 | `quota query D:` | Muestra el uso y los límites de cada usuario. |
 | `quota disable D:` | Desactiva el seguimiento y la aplicación. |
+
+Otras características de las cuotas NTFS:
+
+- Se aplican a **todo el volumen**, no a carpetas ni a usuarios concretos por separado, y el uso se calcula según el **propietario** de cada archivo.
+- Windows **recalcula** el uso de cada usuario aproximadamente **una vez por hora**.
+- Con la **compresión NTFS** se cuenta el tamaño **original** del archivo, antes de comprimir.
+- Sirven para **monitorizar** el uso, para **registrar eventos** en el Visor de eventos cuando un usuario se acerca o supera el límite, y para **impedir** que quien lo supera guarde más archivos.
+- **No son compatibles con ReFS.**
 
 > **Nota:** El administrador no está sujeto a cuota, y la cuota no se puede activar en la unidad del sistema sin cuidado. Es una función de **volumen**: no limita carpetas concretas. Para eso están las cuotas del **Administrador de recursos del servidor de archivos** (FSRM), disponibles en Windows Server.
 

@@ -76,7 +76,9 @@ Cuando se enciende un equipo, lo primero que se ejecuta es el **firmware** de la
 
 **MBR** (*Master Boot Record*) es el esquema clásico. Ocupa el primer sector (512 bytes) del disco y contiene un pequeño programa de arranque y una tabla con **cuatro entradas** como máximo.
 
-- Máximo de **cuatro particiones primarias**, o tres primarias y una **extendida** que contiene varias **lógicas**.
+- Máximo de **cuatro particiones primarias**, o tres primarias y una **extendida** que contiene varias **lógicas**. Es decir: primarias + extendida ≤ 4.
+- Solo puede haber **una partición extendida** por disco. No guarda datos directamente: se divide en particiones **lógicas**, que no tienen límite de número y sirven para datos o para instalar otros sistemas.
+- Los sistemas operativos se instalan en particiones **primarias**, y la **partición activa** es la primaria marcada para arrancar el sistema.
 - Direcciona hasta **2 TiB** por disco.
 - Un único sector de tabla: si se corrompe, se pierde la información de las particiones.
 
@@ -89,6 +91,9 @@ Cuando se enciende un equipo, lo primero que se ejecuta es el **firmware** de la
 - Direcciona discos de hasta **9,4 ZB** en teoría, sin límite práctico.
 - Guarda una **copia de seguridad** de la tabla al final del disco y usa **sumas de comprobación** (CRC) para detectar corrupción.
 - Incluye un **MBR protector** en el primer sector, que impide que herramientas antiguas vean el disco como vacío.
+- Ofrece mejor protección frente a los **bootkits** (malware que se instala antes del sistema): la redundancia y la verificación CRC detectan que la tabla ha sido alterada, y la tabla se guarda en **varias zonas** del disco.
+- Para **arrancar** desde un disco GPT hace falta firmware **UEFI**. Un disco GPT sí puede usarse como disco secundario de datos en un equipo con BIOS.
+- Los sistemas muy antiguos no lo soportan: **Windows XP** no puede arrancar desde GPT.
 
 ### 3.3. Comparativa
 
@@ -210,10 +215,15 @@ Get-Partition -DiskNumber 0 | Select-Object PartitionNumber, Type, Size, DriveLe
 
 - **Permisos** por usuario y grupo en cada archivo y carpeta (listas de control de acceso), tema 5.
 - **Registro por diario** (*journaling*): tras un fallo de corriente, el sistema recupera la coherencia del disco.
-- **Cifrado** de archivos (EFS) y **compresión** a nivel de sistema de archivos.
+- **Cifrado** de archivos (EFS, orden `cipher`) y **compresión** a nivel de sistema de archivos (orden `compact`).
 - **Cuotas de disco** por usuario.
+- Nombres de archivo de hasta **255 caracteres**.
+- Direcciona bloques con **64 bits**, lo que permite volúmenes de hasta 16 EiB en teoría.
+- No se recomienda en volúmenes de menos de unos **400 MB**, porque las estructuras propias del sistema ocupan demasiado.
 - **Enlaces** simbólicos y duros, y puntos de montaje.
 - Archivos de hasta decenas de terabytes de tamaño y volúmenes enormes.
+
+Se han publicado varias versiones: la **1.2** (Windows NT 3.51 y 4.0), la **3.0** (Windows 2000) y la **3.1** (Windows XP, Server 2003 y posteriores, incluido Windows 11).
 
 ### 6.2. FAT32
 
@@ -224,11 +234,23 @@ Get-Partition -DiskNumber 0 | Select-Object PartitionNumber, Type, Size, DriveLe
 - No tiene permisos, cifrado ni diario.
 - Se usa en la **partición EFI** y en llaveros USB pequeños.
 
+La familia **FAT** (*File Allocation Table*) guarda en una tabla el estado de cada **clúster** (bloque de datos). Según el número de bits de la tabla hay tres variantes:
+
+| Variante | Clústeres direccionables | Tamaño máximo de archivo |
+|---|---|---|
+| **FAT12** | Hasta 2¹² | 32 MB |
+| **FAT16** | Hasta 2¹⁶ | 2 GB |
+| **FAT32** | Hasta 2²⁸ | 4 GB |
+
 ### 6.3. exFAT
 
 **exFAT** es el sucesor ligero de FAT32, pensado para **unidades extraíbles**.
 
-- Sin el límite de 4 GB por archivo.
+- Sin el límite de 4 GB por archivo: admite archivos de hasta 2⁶⁴ bytes (16 EiB).
+- El tamaño de clúster puede llegar a 2²⁵ bytes (32 MB), y por defecto es de **32 MB** en volúmenes grandes.
+- Usa un **mapa de bits de espacio libre** (*free space bitmap*), que acelera la asignación de espacio.
+- Admite más de **1000 archivos** en un mismo directorio.
+- Tiene soporte para listas de control de acceso, pero **Windows no las implementa**.
 - Compatible con Windows, macOS y Linux modernos.
 - Sin permisos, sin cifrado nativo y sin diario.
 - Es el formato recomendado para USB y tarjetas de memoria grandes que se mueven entre sistemas.
@@ -238,6 +260,10 @@ Get-Partition -DiskNumber 0 | Select-Object PartitionNumber, Type, Size, DriveLe
 **ReFS** (*Resilient File System*) es el sistema de archivos moderno de Microsoft para servidores y almacenamiento grande, con foco en la **integridad de datos**: usa sumas de comprobación y puede reparar datos dañados cuando hay copias redundantes.
 
 - Windows 11 **no puede arrancar** desde ReFS; se usa para datos.
+- Apareció con **Windows Server 2012** como evolución de NTFS, con más **escalabilidad** y resistencia a errores. Admite archivos y carpetas de tamaño prácticamente ilimitado.
+- Reduce la necesidad de `chkdsk`, porque se repara solo.
+- **No admite** funciones de NTFS como la **compresión**, el cifrado **EFS** ni las **cuotas de disco**.
+- Los volúmenes ReFS no se leen en versiones antiguas de Windows (por ejemplo, Windows 8).
 - Es el sistema de las unidades **Dev Drive**, pensadas para desarrolladores.
 - Según la edición (tema 1) puede crearse o solo leerse: Pro for Workstations y Enterprise ofrecen más funciones.
 
@@ -247,6 +273,7 @@ Get-Partition -DiskNumber 0 | Select-Object PartitionNumber, Type, Size, DriveLe
 |---|:-:|:-:|:-:|:-:|
 | Permisos por usuario | Sí | No | No | Sí |
 | Cifrado (EFS) | Sí | No | No | No |
+| Compresión y cuotas | Sí | No | No | No |
 | Diario | Sí | No | No | Sí (otro mecanismo) |
 | Tamaño máximo de archivo | Enorme | 4 GB | Enorme | Enorme |
 | Compatibilidad con otros sistemas | Lectura en Linux y macOS | Total | Alta | Baja |

@@ -287,6 +287,14 @@ Además de las cuentas de personas, Windows tiene **identidades especiales** que
 | **NETWORK SERVICE** | `S-1-5-20` | Cuenta de servicio con acceso limitado a la red. |
 | **TrustedInstaller** | (SID de servicio) | Es el **propietario** de los archivos de Windows. Solo el servicio Windows Modules Installer puede modificarlos. |
 
+#### CREATOR OWNER y OWNER RIGHTS
+
+**CREATOR OWNER** es una identidad especial que se sustituye por quien **crea** un archivo o una carpeta. Si en la ACL de una carpeta se concede un permiso a `CREATOR OWNER` (por ejemplo, **Control total** o **Modificar**), cada usuario que cree algo dentro obtiene esos permisos **sobre lo que ha creado**, y no sobre lo que han creado los demás.
+
+Ejemplo: en una carpeta compartida por varios usuarios, si `CREATOR OWNER` tiene **Control total**, cada uno es dueño pleno de sus archivos, mientras que los administradores pueden tener otros permisos sobre los archivos ajenos.
+
+Si no se quiere que el creador pueda **cambiar los permisos** de lo que crea, ni quitar el acceso a los administradores, hay que reducir a `CREATOR OWNER` a **Modificar**. Pero el propietario de un objeto puede cambiar sus permisos de todos modos: para evitarlo también se configura **OWNER RIGHTS** (*Derechos del propietario*), la identidad que representa los permisos del propietario, igualmente con **Modificar**.
+
 > **Advertencia:** En una lista de permisos, **Todos** incluye hasta los que no han iniciado sesión. Da permisos a **Usuarios autenticados**, o mejor a un **grupo concreto**, en lugar de a `Todos`.
 
 > **Nota:** `TrustedInstaller` es la razón por la que a veces no se pueden borrar ni modificar archivos de `C:\Windows`, ni siquiera siendo administrador. Es una protección, no un error.
@@ -1152,9 +1160,15 @@ Los 13 permisos especiales y de cuáles se componen los básicos:
 | Cambiar permisos | | | | | Sí |
 | Tomar posesión | | | | | Sí |
 
+![Permisos especiales que forman cada permiso básico de NTFS](../imagenes/recursos/permisos/permisos_especiales_ntfs.png)
+
+*Permisos especiales (filas) incluidos en cada permiso básico (columnas). La columna **Mostrar el contenido de las carpetas** solo existe para carpetas.*
+
 > **Importante:** **Modificar** y **Control total** se diferencian solo en tres permisos: **eliminar subcarpetas y archivos**, **cambiar permisos** y **tomar posesión**. Un usuario con **Modificar** puede borrar y escribir, pero no puede cambiar quién tiene acceso. Por eso lo habitual es dar **Modificar** y reservar **Control total** a los administradores.
 
 > **Nota:** **Recorrer carpeta** permite **atravesar** una carpeta para llegar a otra de dentro **sin poder ver su contenido**. Es lo que permite que un usuario llegue a `C:\Clase\Entregas` aunque no tenga permiso de listar `C:\Clase`.
+
+> **Nota:** El esquema incluye una fila más, **Sincronizar**, que está marcada en todos los permisos básicos. Permite que un programa espere a que un archivo termine de usarse y se usa en copias de seguridad; en la interfaz no se muestra entre los 13 permisos especiales.
 
 Los permisos especiales se ven y editan en **Opciones avanzadas** (apartado 12.4), y en `icacls` tienen sus propias siglas (apartado 12.7).
 
@@ -1245,6 +1259,10 @@ Al **añadir** un permiso a una carpeta se elige a qué se **aplica**:
 | **Esta carpeta y subcarpetas** | No llega a los archivos. En `icacls`: `(CI)`. |
 | **Esta carpeta y archivos** | No llega a las subcarpetas. En `icacls`: `(OI)`. |
 | **Solo subcarpetas y archivos** | No afecta a la carpeta en sí. En `icacls`: `(OI)(CI)(IO)`. |
+| **Solo subcarpetas** | Solo a las carpetas de dentro, no a los archivos ni a la propia carpeta. En `icacls`: `(CI)(IO)`. |
+| **Solo archivos** | Solo a los archivos de dentro. En `icacls`: `(OI)(IO)`. |
+
+Por ejemplo, para que un usuario pueda leer los archivos de una carpeta pero no los de sus subcarpetas, se le concede el permiso con **Esta carpeta y archivos**.
 
 Para romper la herencia hay que **deshabilitarla** en **Opciones avanzadas**. Windows pregunta qué hacer con los permisos heredados:
 

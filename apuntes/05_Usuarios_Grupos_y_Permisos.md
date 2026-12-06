@@ -900,7 +900,7 @@ logoff 2
 
 > **Nota:** `quser` y `logoff` no están en todas las ediciones Home. Si no existen, se puede cerrar la sesión de otro desde el **Administrador de tareas** (pestaña **Usuarios**, clic derecho **Cerrar sesión**).
 
-> **Recuerda:** El equivalente en Linux es `loginctl list-sessions` y `loginctl terminate-session` (tarea 3.3 del curso de Linux).
+> **Recuerda:** El equivalente en Linux es `loginctl list-sessions` y `loginctl terminate-session`.
 
 ### 8.3. Windows Hello y PIN
 

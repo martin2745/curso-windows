@@ -11,7 +11,7 @@
   <img alt="Máquinas virtuales" src="https://img.shields.io/badge/laboratorio-VirtualBox-ff7a59?style=for-the-badge">
 </p>
 
-Apuntes, prácticas y laboratorios para aprender a **usar y administrar Windows 11**, desde la instalación hasta la automatización de tareas con **PowerShell**. Todo está escrito en Markdown para leerse directamente en GitHub, con ejemplos sobre una máquina virtual con Windows 11.
+Apuntes y laboratorios para aprender a **usar y administrar Windows 11**, desde la instalación hasta la automatización de tareas con **PowerShell**. Todo está escrito en Markdown para leerse directamente en GitHub, con ejemplos sobre una máquina virtual con Windows 11.
 
 El curso se organiza en cuatro partes:
 
@@ -26,7 +26,7 @@ El curso se organiza en cuatro partes:
 > Los temas están numerados en el orden recomendado de estudio. Cada apartado indica cómo **llegar a la herramienta** (atajo de teclado, ruta de Configuración o comando) y marca con un recuadro **Captura** qué debe verse en pantalla.
 
 > [!NOTE]
-> Estado del curso: los 10 temas (del 00 al 09) y sus tareas están disponibles. El tema 00 incluye ya sus capturas reales (`imagenes/capturas/tema00/`); en los demás, las capturas siguen marcadas en el texto con la forma de obtenerlas. Los apuntes de RAID y de permisos NTFS incluyen diagramas en `imagenes/recursos/`.
+> Estado del curso: los 10 temas (del 00 al 09) están disponibles. El tema 00 incluye ya sus capturas reales (`imagenes/capturas/tema00/`); en los demás, las capturas siguen marcadas en el texto con la forma de obtenerlas. Los apuntes de RAID y de permisos NTFS incluyen diagramas en `imagenes/recursos/`.
 
 ---
 
@@ -74,21 +74,13 @@ Es el sistema de escritorio más extendido y la base de la mayoría de los equip
 
 ## Tareas de Windows
 
-Cada tarea tiene el **enunciado** y la **solución** en documentos separados, igual que en el curso de Linux. Conviene intentarla primero y consultar la solución después.
+Cada tarea tiene el **enunciado** y la **solución** en documentos separados. Conviene intentarla primero y consultar la solución después. Los ejercicios y el test de los temas 3 y 4 están basados en el boletín de ejercicios de la Academia Pértiga, adaptados a Windows 11.
 
 | | Tarea | Enunciado | Solución |
 |:-:|---|:-:|:-:|
-| 0.1 | Creación de la plantilla de Windows 11 | [Ver](./apuntes/tareas/tarea0.1/0.1_tarea.md) | [Ver](./apuntes/tareas/tarea0.1/0.1_solucion.md) |
-| 1.1 | Ficha técnica de Windows y análisis de licencias | [Ver](./apuntes/tareas/tarea1.1/1.1_tarea.md) | [Ver](./apuntes/tareas/tarea1.1/1.1_solucion.md) |
-| 2.1 | Práctica de particionado con diskpart y PowerShell | [Ver](./apuntes/tareas/tarea2.1/2.1_tarea.md) | [Ver](./apuntes/tareas/tarea2.1/2.1_solucion.md) |
-| 3.1 | Volúmenes con RAID, Storage Spaces y cuotas | [Ver](./apuntes/tareas/tarea3.1/3.1_tarea.md) | [Ver](./apuntes/tareas/tarea3.1/3.1_solucion.md) |
-| 4.1 | Interfaz y Explorador de archivos | [Ver](./apuntes/tareas/tarea4.1/4.1_tarea.md) | [Ver](./apuntes/tareas/tarea4.1/4.1_solucion.md) |
-| 5.1 | Usuarios, grupos y permisos NTFS | [Ver](./apuntes/tareas/tarea5.1/5.1_tarea.md) | [Ver](./apuntes/tareas/tarea5.1/5.1_solucion.md) |
-| 5.2 | Permisos NTFS avanzados | [Ver](./apuntes/tareas/tarea5.2/5.2_tarea.md) | [Ver](./apuntes/tareas/tarea5.2/5.2_solucion.md) |
-| 6.1 | Cifrado con EFS y BitLocker | [Ver](./apuntes/tareas/tarea6.1/6.1_tarea.md) | [Ver](./apuntes/tareas/tarea6.1/6.1_solucion.md) |
-| 7.1 | Directivas locales, software y tareas programadas | [Ver](./apuntes/tareas/tarea7.1/7.1_tarea.md) | [Ver](./apuntes/tareas/tarea7.1/7.1_solucion.md) |
-| 8.1 | Primeros pasos con CMD y PowerShell | [Ver](./apuntes/tareas/tarea8.1/8.1_tarea.md) | [Ver](./apuntes/tareas/tarea8.1/8.1_solucion.md) |
-| 9.1 | Mi primer guion de administración | [Ver](./apuntes/tareas/tarea9.1/9.1_tarea.md) | [Ver](./apuntes/tareas/tarea9.1/9.1_solucion.md) |
+| 3.1 | Particionado con interfaz gráfica, diskpart y PowerShell | [Ver](./apuntes/tareas/tarea3.1/3.1_tarea.md) | [Ver](./apuntes/tareas/tarea3.1/3.1_solucion.md) |
+| 4.1 | Volúmenes dinámicos, RAID y Espacios de almacenamiento | [Ver](./apuntes/tareas/tarea4.1/4.1_tarea.md) | [Ver](./apuntes/tareas/tarea4.1/4.1_solucion.md) |
+| 4.2 | Test de discos, RAID y almacenamiento | [Ver](./apuntes/tareas/tarea4.2/4.2_tarea.md) | [Ver](./apuntes/tareas/tarea4.2/4.2_solucion.md) |
 
 ---
 
@@ -105,7 +97,6 @@ flowchart LR
     AP --> AT(["tareas/tareaX.Y/"])
     AT --> AT1["X.Y_tarea.md<br/>enunciado"]
     AT --> AT2["X.Y_solucion.md<br/>solución"]
-    AT --> AT3(["recursos/<br/>ficheros de apoyo"])
 
     IMG --> IMG1(["capturas/temaNN/<br/>capturas de cada tema"])
     IMG --> IMG2(["recursos/<br/>logotipo, diagramas RAID y matriz de permisos"])

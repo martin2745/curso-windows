@@ -11,6 +11,7 @@
    - [Comprobar el estilo de partición y el modo de arranque](#34-comprobar-el-estilo-de-partición-y-el-modo-de-arranque)
 4. [Tipos de partición](#4-tipos-de-partición)
 5. [Particiones que crea Windows 11](#5-particiones-que-crea-windows-11)
+   - [Un ejemplo real: el disco de un equipo en uso](#51-un-ejemplo-real-el-disco-de-un-equipo-en-uso)
 6. [Sistemas de archivos](#6-sistemas-de-archivos)
    - [NTFS](#61-ntfs)
    - [FAT32](#62-fat32)
@@ -48,8 +49,6 @@ flowchart TB
 ```
 
 A una partición ya formateada y con letra de unidad se la llama **volumen**. En el uso diario se habla de «unidad C:», que es un volumen.
-
-> **Nota:** En Linux, el equivalente de este esquema se describe en el apunte 37 del curso de Linux (`fdisk` y `parted`). Los conceptos son los mismos; cambian las herramientas y los nombres (`/dev/sda1` frente a «Disco 0, Partición 3»).
 
 ---
 
@@ -114,6 +113,10 @@ Dos comprobaciones: cómo está particionado el disco y en qué modo arrancó el
 
 ```powershell
 Get-Disk | Select-Object Number, FriendlyName, PartitionStyle, Size
+Number FriendlyName              PartitionStyle          Size
+------ ------------              --------------          ----
+     0 WDC PC SN730 SDBPNTY-512G GPT             512110190592
+     1 Verbatim Portable USB 3.0 MBR            1000204886016
 ```
 
 | Campo | Descripción |
@@ -123,19 +126,9 @@ Get-Disk | Select-Object Number, FriendlyName, PartitionStyle, Size
 | `PartitionStyle` | `GPT`, `MBR` o `RAW` (sin inicializar). |
 | `Size` | Tamaño en bytes. |
 
-> **Captura 02-01** · `imagenes/capturas/tema02/02-01_get_disk.png`
->
 > **Cómo obtenerla:** abre PowerShell como administrador (`Win + X`, luego `A`, y acepta el aviso de UAC) y ejecuta el comando anterior.
 >
 > **Debe verse:** una tabla con el disco 0 y `PartitionStyle` igual a `GPT`.
-
-**Modo de arranque.** La herramienta **Información del sistema** indica si el equipo arrancó con UEFI o BIOS.
-
-> **Captura 02-02** · `imagenes/capturas/tema02/02-02_msinfo32_uefi.png`
->
-> **Cómo obtenerla:** pulsa `Win + R`, escribe `msinfo32` y pulsa Intro. En **Resumen del sistema**, busca las filas **Modo de BIOS** y **Estado de arranque seguro**.
->
-> **Debe verse:** **Modo de BIOS: UEFI** y **Estado de arranque seguro: Activado**.
 
 ---
 
@@ -159,8 +152,6 @@ Los tipos dependen de la tabla de particiones.
 | **Reservada de Microsoft** (MSR) | Espacio reservado que usa Windows internamente. |
 | **Datos básicos** | Datos de usuario y la partición del sistema Windows (la unidad `C:`). |
 | **Recuperación** | Contiene el entorno de recuperación de Windows (WinRE). |
-
-> **Recuerda:** En el curso de Linux se estudia el mismo reparto con sus propios tipos (por ejemplo, `Linux filesystem` y `swap`). Si se instala Linux en el mismo disco, compartirá la partición EFI.
 
 ---
 
@@ -189,21 +180,24 @@ Cada partición se reconoce por su GUID de tipo:
 | Datos básicos (Windows) | `EBD0A0A2-B9E5-4433-87C0-68B6B72699C7` |
 | Recuperación | `DE94BBA4-06D1-4D40-A16A-BFD50179D6AC` |
 
-La lista de particiones del sistema se obtiene con PowerShell (como administrador):
+### 5.1. Un ejemplo real: el disco de un equipo en uso
 
-```powershell
-Get-Partition -DiskNumber 0 | Select-Object PartitionNumber, Type, Size, DriveLetter
-```
+La siguiente captura es la herramienta **Administración de discos** (`diskmgmt.msc`) en un equipo físico con Windows 11. Es un caso real, y por eso **no coincide exactamente** con el esquema teórico anterior.
 
-> **Captura 02-03** · `imagenes/capturas/tema02/02-03_get_partition.png`
->
-> **Cómo obtenerla:** abre PowerShell como administrador y ejecuta el comando anterior.
->
-> **Debe verse:** cuatro filas con los tipos `System`, `Reserved`, `Basic` y `Recovery`, y la letra `C` en la partición `Basic`.
+![Administración de discos en un equipo con Windows 11: Disco 0 con particiones EFI, C:, dos de recuperación y una de 1 GB sin etiqueta, y Disco 1 externo con NTFS](../imagenes/capturas/tema03/000.png)
 
-> **Nota:** La partición **MSR** no se ve en **Administración de discos** porque Windows la oculta, pero sí aparece en `diskpart` y en `Get-Partition`. Windows no le da letra de unidad ni sistema de archivos.
+*Figura: Administración de discos de un equipo real. El panel superior lista los volúmenes y el inferior dibuja cada disco con sus particiones.*
 
-> **Advertencia:** No elimines las particiones EFI ni de recuperación sin saber lo que haces. Sin la partición EFI, el equipo no arranca; sin la de recuperación, desaparecen las opciones de reparación.
+**Disco 0** es el disco interno (476,92 GB, básico, en línea). De izquierda a derecha, sus particiones son:
+
+| Partición | Tamaño | Qué es |
+|---|---|---|
+| **Sistema EFI** | 200 MB | Cargador de arranque. Es la partición 1 de la tabla anterior; el fabricante ha reservado 200 MB en lugar de los 100 MB habituales. |
+| **Windows (`C:`)** | 457,23 GB, NTFS | Partición del sistema. Su descripción indica sus funciones: *Arranque* (de ella arranca Windows), *Archivo de paginación*, *Volcado* (volcado de memoria tras un error grave) y *Partición de datos básicos*. |
+| **Recuperación** | 512 MB | Entorno de recuperación (WinRE) que se creó con la instalación o con una actualización. |
+| **Recuperación** | 18,00 GB | Segunda partición de recuperación, normalmente la imagen de fábrica que añade el fabricante del equipo. |
+| **Sin etiqueta** | 1,00 GB | Partición sin sistema de archivos visible ni descripción. Suele ser de uso del fabricante; su tipo exacto se consulta con `Get-Partition`. |
+
 
 ---
 
@@ -280,8 +274,6 @@ La familia **FAT** (*File Allocation Table*) guarda en una tabla el estado de ca
 | Arrancar Windows 11 | **Sí** | No (solo partición EFI) | No | No |
 | Uso típico | Disco del sistema y datos | EFI, USB pequeños | USB y tarjetas grandes | Servidores, Dev Drive |
 
-> **Nota:** Linux escribe en NTFS con el controlador `ntfs3` (núcleo 5.15 o superior) o `ntfs-3g`. Windows no lee de forma nativa `ext4` ni `xfs`: necesita programas de terceros o WSL.
-
 ---
 
 ## 7. Unidades y rutas
@@ -338,11 +330,9 @@ Ejemplos, suponiendo que el directorio actual es `C:\Users\ana\Documentos`:
 
 **Administración de discos** es la herramienta gráfica clásica para inicializar discos, crear, ampliar, reducir y formatear volúmenes, y asignar letras.
 
-> **Captura 02-04** · `imagenes/capturas/tema02/02-04_administracion_discos.png`
->
-> **Cómo obtenerla:** pulsa `Win + X` y elige **Administración de discos**. También vale `Win + R`, escribir `diskmgmt.msc` e Intro.
->
-> **Debe verse:** el panel superior con la lista de volúmenes y el inferior con una barra por disco, donde se aprecian las particiones EFI, `C:` y de recuperación.
+Se abre con `Win + X` y **Administración de discos**, o con `Win + R`, `diskmgmt.msc` e Intro. El panel superior lista los volúmenes y el inferior dibuja una barra por disco. La captura del apartado 5.1 es un ejemplo comentado.
+
+![Administración de discos](../imagenes/capturas/tema03/000.png)
 
 Operaciones frecuentes (se abren con clic derecho en la partición o en el espacio sin asignar):
 
@@ -364,16 +354,12 @@ Operaciones frecuentes (se abren con clic derecho en la partición o en el espac
 
 Windows 11 incorpora una versión moderna dentro de **Configuración**, más sencilla pero menos completa. Sirve para ver cuánto ocupa cada categoría, liberar espacio y administrar discos y volúmenes.
 
-> **Captura 02-05** · `imagenes/capturas/tema02/02-05_configuracion_almacenamiento.png`
->
 > **Cómo obtenerla:** abre **Configuración** (`Win + I`) y ve a **Sistema** y después a **Almacenamiento**. En inglés: *Settings > System > Storage*.
 >
 > **Debe verse:** el uso de `C:` desglosado por categorías (Aplicaciones, Archivos temporales, Documentos…) y el interruptor del **Sensor de almacenamiento**.
 
 La administración de volúmenes está en una subsección:
 
-> **Captura 02-06** · `imagenes/capturas/tema02/02-06_discos_y_volumenes.png`
->
 > **Cómo obtenerla:** en **Sistema > Almacenamiento**, abre **Configuración avanzada de almacenamiento** y después **Discos y volúmenes**.
 >
 > **Debe verse:** la lista de discos con sus volúmenes, el botón **Propiedades** y la opción **Crear volumen** para espacio sin asignar.
@@ -392,8 +378,6 @@ Se abre desde PowerShell o CMD como administrador y entra en su propio intérpre
 diskpart
 ```
 
-> **Captura 02-07** · `imagenes/capturas/tema02/02-07_diskpart_list_disk.png`
->
 > **Cómo obtenerla:** abre PowerShell o **Terminal** como administrador, escribe `diskpart` y, en el *prompt* `DISKPART>`, ejecuta `list disk`.
 >
 > **Debe verse:** la lista de discos con su número, estado, tamaño, espacio libre y una marca `*` en la columna **GPT** si usan ese estilo.
@@ -472,8 +456,6 @@ Resize-Partition -DriveLetter E -Size $max
 
 `Get-PartitionSupportedSize` devuelve el tamaño mínimo y máximo que admite la partición, y `Resize-Partition` aplica el nuevo tamaño.
 
-> **Captura 02-08** · `imagenes/capturas/tema02/02-08_get_volume.png`
->
 > **Cómo obtenerla:** tras crear los volúmenes `E:` y `F:` en el disco 1, abre PowerShell como administrador y ejecuta `Get-Volume`.
 >
 > **Debe verse:** una tabla con las unidades `C`, `E` y `F`, sus etiquetas, el sistema de archivos (`NTFS`, `exFAT`), su estado de salud y el espacio total y libre.
@@ -509,10 +491,8 @@ La versión de PowerShell es `Repair-Volume -DriveLetter E -Scan`, que solo comp
 | **HDD** (disco mecánico) | **Desfragmenta**: reordena los fragmentos de archivos. | Semanal (programada) |
 | **SSD** | Envía la orden **TRIM**, que avisa al disco de los bloques libres. **No desfragmenta**. | Semanal (programada) |
 
-> **Captura 02-09** · `imagenes/capturas/tema02/02-09_optimizar_unidades.png`
->
 > **Cómo obtenerla:** pulsa `Win + R`, escribe `dfrgui` y pulsa Intro. También se llega con **Inicio** y la búsqueda *Desfragmentar y optimizar unidades*.
 >
 > **Debe verse:** la lista de unidades con su **Tipo de medio** (unidad de estado sólido o disco duro), el estado y la opción **Optimizar**.
-
+>
 > **Advertencia:** No desfragmentes manualmente un SSD: no mejora el rendimiento y le añade escrituras innecesarias. Windows ya identifica el tipo de disco y aplica la operación correcta.

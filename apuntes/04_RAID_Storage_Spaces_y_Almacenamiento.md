@@ -20,7 +20,40 @@
 
 ## 1. Discos básicos y discos dinámicos
 
-En el tema 2 se vio cómo se divide un disco en **particiones**. Windows distingue además dos tipos de disco según cómo se organiza por dentro:
+Antes de comparar los dos tipos de disco conviene tener claros cuatro términos que se confunden con facilidad. En el tema 3 se explicó cómo se divide un disco; aquí se repasa con un ejemplo.
+
+**Disco.** Es el dispositivo **físico** que guarda los datos: un disco duro, un SSD o un disco USB. Windows los numera (*Disco 0*, *Disco 1*...) y los ve como una superficie vacía de cierto tamaño. Un disco recién comprado no se puede usar todavía: hay que dividirlo y darle formato.
+
+**Partición.** Es un **trozo** de un disco, reservado de antemano. Cada partición ocupa una zona continua de **un solo disco** y su tamaño se fija al crearla. Un disco puede tener una partición (`D:` ocupa todo) o varias (EFI, `C:`, recuperación). La lista de particiones se guarda en la tabla de particiones del disco (MBR o GPT).
+
+**Volumen.** Es una zona de almacenamiento **con sistema de archivos** (por ejemplo NTFS), con una letra como `C:` o `D:`, donde se guardan los archivos. Es lo que el usuario ve en el Explorador. En un disco básico, un volumen es **una partición ya formateada**. En un disco dinámico, un volumen puede ser mayor que cualquier disco, porque puede reunir espacio de **varios discos**.
+
+**Disco básico y disco dinámico.** Son las dos maneras que tiene Windows de organizar por dentro un disco físico:
+
+- Un disco **básico** usa **particiones**, la forma tradicional. Cada partición vive dentro de un único disco. Es el modo por defecto, el que usa todo el mundo y el que entienden todos los sistemas operativos.
+- Un disco **dinámico** guarda en el propio disco una pequeña **base de datos** que describe sus volúmenes. Así puede crear volúmenes que ocupen espacio de varios discos, unidos, repartidos o copiados, es decir, un **RAID por software**. A cambio solo lo gestiona bien Windows.
+
+Una comparación: un disco es un solar. Un disco básico lo divide en parcelas con vallas (las particiones), cada una dentro del mismo solar. Un disco dinámico permite además construir una casa (el volumen) con terreno de varios solares, o duplicar una casa en otro solar por si se hunde el primero.
+
+```mermaid
+flowchart TB
+    subgraph B["Disco básico"]
+        direction LR
+        D1["Disco 0 (físico)"] --> P1["Partición 1"]
+        D1 --> P2["Partición 2"]
+        P1 --> V1["Volumen C:"]
+        P2 --> V2["Volumen D:"]
+    end
+    subgraph D["Disco dinámico"]
+        direction LR
+        DA["Disco 1"] --> VX["Volumen E:<br/>reúne espacio de los dos discos"]
+        DB["Disco 2"] --> VX
+    end
+```
+
+> **Recuerda:** En un disco básico volumen y partición son casi lo mismo, porque cada volumen es una partición formateada. La diferencia aparece en los discos dinámicos: allí un volumen ya no tiene que ser un trozo de un único disco.
+
+La tabla resume las diferencias:
 
 | | Disco básico | Disco dinámico |
 |---|---|---|
@@ -41,7 +74,7 @@ Un disco dinámico permite que un mismo **volumen** use espacio de **varios disc
 
 > **Advertencia:** En **Windows 11** la creación de volúmenes reflejados y RAID 5 con discos dinámicos puede aparecer **atenuada** según la edición; el conjunto completo es de **Windows Server**. Para tener tolerancia a fallos en un equipo cliente, la herramienta actual son los **Espacios de almacenamiento** (apartado 4). Comprueba siempre qué te ofrece tu edición.
 
-> **Nota:** Los discos dinámicos están en desuso: Microsoft recomienda **discos básicos** más Espacios de almacenamiento. Se estudian porque aparecen en la oposición y en equipos antiguos.
+> **Nota:** Los discos dinámicos están en desuso: Microsoft recomienda **discos básicos** más Espacios de almacenamiento. 
 
 ---
 

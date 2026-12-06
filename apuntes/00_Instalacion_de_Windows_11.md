@@ -48,7 +48,7 @@ En VirtualBox se pulsa **Nueva** (*New*) y se rellena el asistente:
 
 | Campo | Qué poner |
 |---|---|
-| **Nombre** (*Name*) | Un nombre descriptivo. El curso usa `WIN11-PRO-01` en todas las tareas. |
+| **Nombre** (*Name*) | Un nombre descriptivo. El curso usa `WIN11-PRO-01` en todo el curso. |
 | **Carpeta** (*Folder*) | La carpeta del anfitrión donde se guardarán los archivos de la máquina. Debe tener espacio libre suficiente. |
 | **Imagen ISO** (*ISO Image*) | El archivo `.iso` descargado de Windows 11 Enterprise Evaluation. |
 | **Edición, Tipo y Versión** | VirtualBox los rellena solo al reconocer la ISO: *Microsoft Windows* y *Windows 11 (64-bit)*. |

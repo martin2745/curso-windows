@@ -463,6 +463,10 @@ Después, con **doble clic** sobre un usuario, se abren sus **propiedades**:
 >
 > **Debe verse:** el cuadro **Grupo nuevo** con el nombre, la descripción y la lista de miembros, y encima el cuadro **Seleccionar usuarios** con el nombre `ana` subrayado.
 
+> **Importante:** Los cambios en la pertenencia a grupos **no surten efecto hasta que el usuario inicie sesión de nuevo**, como avisa el propio cuadro de propiedades del grupo. Si el usuario ya tiene la sesión abierta, debe cerrarla y volver a entrar.
+
+> **Nota:** Una cuenta **deshabilitada** no aparece en la pantalla de inicio de sesión (la lista de usuarios de la esquina inferior izquierda), aunque sigue existiendo en `lusrmgr.msc` y conserva sus archivos. Por eso deshabilitar es la forma habitual de dar de baja temporalmente a un usuario, frente a eliminar la cuenta, que no se puede deshacer.
+
 > **Nota:** Si no recuerdas el nombre exacto, el cuadro **Seleccionar usuarios** tiene el botón **Opciones avanzadas > Buscar ahora**, que lista todas las cuentas y grupos. Si trabajas en un equipo con nombre largo, escribe `.\ana` para evitar que Windows busque en otros orígenes.
 
 ---
@@ -503,6 +507,12 @@ La ficha de `net user ana` muestra, entre otros, estos campos:
 | **Horas de inicio de sesión autorizadas** | Horario permitido (`Todas` si no hay restricción). |
 | **Miembros del grupo local** | Los grupos locales a los que pertenece. |
 | **Ultimo inicio de sesion** | Cuándo entró por última vez. |
+| **Nombre completo** y **Comentario** | Los datos descriptivos que se pusieron con `/fullname` y `/comment`. |
+| **Cambio de contraseña** | Fecha **a partir de la cual** puede cambiarla (la del último cambio más la antigüedad mínima). |
+| **Contraseña requerida** | Si la cuenta puede tener la contraseña vacía (`/passwordreq`). |
+| **Estaciones de trabajo autorizadas** | Equipos desde los que puede iniciar sesión (`Todas` si no hay restricción). |
+| **Script de inicio de sesión**, **Perfil de usuario** y **Directorio principal** | Script, ruta del perfil y carpeta personal (`/profilepath`, `/homedir`). |
+| **Miembros del grupo global** | Grupos de dominio. En un equipo independiente siempre sale `*Ninguno`. |
 
 Las opciones de `net user`:
 
@@ -530,6 +540,25 @@ net user ana /expires:30/06/2027
 net user ana /delete
 ```
 
+**Crear una cuenta pidiendo la contraseña.** Con `net user nombre /add` **sin contraseña**, Windows rechaza la orden si la directiva de contraseñas exige una longitud mínima. Para que pida la contraseña sin mostrarla, el asterisco va **solo**, como si fuera la contraseña:
+
+```powershell
+net user cristina * /add
+net user cristina *
+```
+
+La primera orden crea la cuenta y pide la contraseña; la segunda **cambia** la contraseña de una cuenta que ya existe. Escribir el asterisco pegado a un texto (`net user cristina *abc123.`) **no funciona**: Windows lo toma como una contraseña que empieza por `*`.
+
+**Ayuda y mensajes de error.** `net help user` y `net help localgroup` muestran la sintaxis completa de cada orden, y `net helpmsg N` explica un número de error:
+
+| Mensaje | Causa y solución |
+|---|---|
+| **La contraseña no cumple con los requisitos de la directiva de contraseñas** (error `2245`) | La contraseña es demasiado corta, demasiado simple, vacía o repite una de las recordadas. Elige otra que cumpla la directiva del apartado 9. |
+| **El nombre de usuario ya existe** (error `2224`) | Ya hay una cuenta con ese nombre. |
+| **No se encuentra el nombre de usuario** (error `2221`) | La cuenta no existe: revisa el nombre con `net user`. |
+| **El grupo local especificado no existe** (error `1376`) | El grupo no existe o ya se eliminó. Se ve, por ejemplo, al consultar un grupo recién borrado. |
+| **Error de sistema 5. Acceso denegado** | La consola no se abrió **como administrador**. |
+
 > **Advertencia:** Escribir la contraseña en la línea de comandos (`net user ana abc123. /add`) la deja en el **historial de PowerShell** y en pantalla. En el laboratorio se admite porque la contraseña es conocida. En un entorno real, usa `net user ana *` o el cmdlet `New-LocalUser` con `Read-Host -AsSecureString`.
 
 ### 5.2. net localgroup
@@ -552,6 +581,8 @@ net localgroup Alumnos ana /delete
 | `net localgroup Grupo usuario /add` | Añade un usuario a un grupo. |
 | `net localgroup Grupo usuario /delete` | Quita un usuario de un grupo (**no** borra la cuenta). |
 | `net localgroup Grupo /delete` | Elimina el grupo (**no** borra a sus miembros). |
+
+> **Nota:** Un grupo se puede crear primero y ponerle el comentario después: `net localgroup Alumnos /add` y luego `net localgroup Alumnos /comment:"Alumnado de clase"`. Si el grupo ya existe, la segunda orden **modifica el comentario**. Tras `/delete`, el grupo ya no existe y consultarlo (`net localgroup Alumnos`) produce el error `1376`.
 
 > **Captura 05-12** · `imagenes/capturas/tema05/05-12_net_localgroup.png`
 >
@@ -724,6 +755,8 @@ Hay varios tipos de perfil:
 | **Móvil** (*roaming*) | Se guarda en un servidor y viaja con el usuario por los equipos del dominio. |
 | **Obligatorio** | Un perfil de solo lectura: los cambios se pierden al cerrar sesión. Se usa en aulas con dominio. |
 | **Temporal** | Windows lo crea cuando no puede cargar el perfil normal (por un error). El usuario ve el escritorio vacío y al cerrar sesión se pierden los cambios. |
+
+En la pestaña **Perfil** de las propiedades del usuario (o con `net user nombre /profilepath:ruta`) se indica la **ruta del perfil móvil**. Cuando el usuario inicia y cierra sesión, Windows guarda ahí una copia de su perfil, en una carpeta con el nombre de la cuenta y el sufijo **`.V6`**, que identifica la versión del perfil (Windows 10 y 11, por ejemplo `C:\Perfiles\Roberto.V6`). La carpeta indicada debe existir y el usuario necesita permiso de escritura en ella. Normalmente es una carpeta compartida en un servidor.
 
 **Borrar una cuenta no borra su perfil.** Los archivos del usuario siguen en `C:\Users`. Para eliminarlo bien (carpeta y registro):
 
@@ -957,13 +990,27 @@ Una cuenta **bloqueada** por intentos fallidos se desbloquea con `net user ana /
 
 Los requisitos de **complejidad** (mayúsculas, minúsculas, números, símbolos) y otras directivas más finas están en el **Editor de directiva de seguridad local**, que no existe en Home:
 
+Las directivas de **Directiva de contraseñas** tienen su equivalente en `net accounts`:
+
+| Directiva en `secpol.msc` | Opción de `net accounts` |
+|---|---|
+| **Exigir historial de contraseñas** (contraseñas recordadas) | `/uniquepw` |
+| **Vigencia máxima de la contraseña** (días) | `/maxpwage` |
+| **Vigencia mínima de la contraseña** (días) | `/minpwage` |
+| **Longitud mínima de la contraseña** | `/minpwlen` |
+| **La contraseña debe cumplir los requisitos de complejidad** | No tiene opción: solo `secpol.msc` o `secedit` |
+
+La vigencia mínima impide que un usuario cambie la contraseña varias veces seguidas para volver a la anterior: mientras no pase ese tiempo, no puede cambiarla.
+
 > **Captura 05-22** · `imagenes/capturas/tema05/05-22_secpol.png`
 >
 > **Cómo obtenerla:** (edición Pro o superior) pulsa `Win + R`, escribe `secpol.msc` y pulsa Intro. Ve a **Directivas de cuenta > Directiva de contraseñas**.
 >
 > **Debe verse:** la lista de directivas, con **La contraseña debe cumplir los requisitos de complejidad**, **Longitud mínima de la contraseña** y **Vigencia máxima de la contraseña**.
 
-> **Importante:** La contraseña de laboratorio `abc123.` **no cumple** los requisitos de complejidad (tiene solo minúsculas, números y un símbolo, y es corta). Si la directiva de complejidad está activada, Windows rechaza la creación de la cuenta con el error **La contraseña no cumple los requisitos de la directiva de contraseñas**.
+**Qué exige la complejidad.** Cuando la directiva está activada, la contraseña debe tener **al menos 6 caracteres**, **no contener el nombre de la cuenta** (ni partes largas del nombre completo) y mezclar **tres de estas cuatro categorías**: mayúsculas, minúsculas, números y símbolos. La contraseña de laboratorio `abc123.` **sí la cumple**: tiene 7 caracteres y usa minúsculas, números y un símbolo. En cambio, `abcd123` **no**: solo tiene dos categorías (minúsculas y números).
+
+> **Importante:** Si la longitud mínima configurada es mayor que 7 (por ejemplo, 8 caracteres), `abc123.` deja de ser válida. Si Windows rechaza una contraseña con el error `2245`, revisa los valores con `net accounts` y con `secpol.msc`. Una contraseña que no cumple la directiva es rechazada también al **cambiarla** desde la pantalla de inicio de sesión, con un mensaje que indica que no cumple los requisitos de longitud, complejidad o historial.
 
 Para **comprobar y desactivar** la complejidad en cualquier edición (también en Home), se puede usar `secedit`:
 

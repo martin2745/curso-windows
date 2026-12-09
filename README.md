@@ -74,13 +74,17 @@ Es el sistema de escritorio más extendido y la base de la mayoría de los equip
 
 ## Tareas de Windows
 
-Cada tarea tiene el **enunciado** y la **solución** en documentos separados. Conviene intentarla primero y consultar la solución después. Los ejercicios y el test de los temas 3 y 4 están basados en el boletín de ejercicios de la Academia Pértiga, adaptados a Windows 11.
+Cada tarea tiene el **enunciado** y la **solución** en documentos separados. Conviene intentarla primero y consultar la solución después. Los ejercicios y el test de los temas 3 y 4 están basados en el boletín de ejercicios de la Academia Pértiga, y las tareas de los temas 5 y 8 en ejercicios de clase, ambos adaptados a Windows 11.
 
 | | Tarea | Enunciado | Solución |
 |:-:|---|:-:|:-:|
 | 3.1 | Particionado con interfaz gráfica, diskpart y PowerShell | [Ver](./apuntes/tareas/tarea3.1/3.1_tarea.md) | [Ver](./apuntes/tareas/tarea3.1/3.1_solucion.md) |
 | 4.1 | Volúmenes dinámicos, RAID y Espacios de almacenamiento | [Ver](./apuntes/tareas/tarea4.1/4.1_tarea.md) | [Ver](./apuntes/tareas/tarea4.1/4.1_solucion.md) |
 | 4.2 | Test de discos, RAID y almacenamiento | [Ver](./apuntes/tareas/tarea4.2/4.2_tarea.md) | [Ver](./apuntes/tareas/tarea4.2/4.2_solucion.md) |
+| 5.1 | Usuarios, grupos y directivas de contraseña con la interfaz gráfica | [Ver](./apuntes/tareas/tarea5.1/5.1_tarea.md) | [Ver](./apuntes/tareas/tarea5.1/5.1_solucion.md) |
+| 5.2 | Usuarios y grupos locales con net user y net localgroup | [Ver](./apuntes/tareas/tarea5.2/5.2_tarea.md) | [Ver](./apuntes/tareas/tarea5.2/5.2_solucion.md) |
+| 5.3 | Examen de usuarios y grupos con net user y net localgroup | [Ver](./apuntes/tareas/tarea5.3/5.3_tarea.md) | [Ver](./apuntes/tareas/tarea5.3/5.3_solucion.md) |
+| 8.1 | Carpetas, archivos y atributos con CMD | [Ver](./apuntes/tareas/tarea8.1/8.1_tarea.md) | [Ver](./apuntes/tareas/tarea8.1/8.1_solucion.md) |
 
 ---
 

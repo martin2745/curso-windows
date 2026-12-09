@@ -74,7 +74,7 @@ El prompt `C:\Users\admin>` indica la **unidad** y la **carpeta actual**. Los co
 | `type archivo` | Muestra el contenido de un archivo de texto. |
 | `attrib +h archivo` | Cambia atributos (`+h` oculto, `+r` solo lectura). |
 | `robocopy origen destino /E` | Copia robusta de carpetas (también `/MIR` para espejo). |
-| `xcopy origen destino /E` | Copia carpetas con sus subcarpetas, incluidas las vacías. Si el destino existe, pregunta si sobrescribir (`S`, `N` o `T` para todo). |
+| `xcopy origen destino /E` | Copia carpetas con sus subcarpetas, incluidas las vacías. Si el destino no existe, pregunta si es archivo (`F`) o carpeta (`D`), salvo que se añada `/I`. Si el archivo ya existe, pregunta si sobrescribir (`S`, `N` o `T` para todo). |
 | `tree` y `tree /f` | Dibuja el árbol de carpetas; con `/f` incluye también los archivos. |
 | `comp archivo1 archivo2` | Compara dos archivos y avisa si tienen **tamaños diferentes** o contenido distinto. |
 | `copy con archivo.txt` | Crea un archivo escribiendo su contenido en la consola. Se termina con `Ctrl + Z` e Intro. |
@@ -88,8 +88,63 @@ Con `dir` se controla cómo se muestra el resultado mediante conmutadores que se
 | `/o-n` | Ordena por nombre en orden **inverso** (`/o` ordena; `n` nombre, `s` tamaño, `d` fecha; el signo `-` invierte el orden). |
 | `/ah` | Muestra solo los archivos **ocultos** (`/a` filtra por atributo, `h` oculto). |
 | `/s` | Recorre también las **subcarpetas**. |
+| `/ad` | Muestra solo las **carpetas** (`/a` filtra por atributo, `d` directorio). |
+| `/q` | Añade una columna con el **propietario** de cada archivo y carpeta. Se combina con otros: `dir /ad /q`. |
 
-`find "texto" archivo` busca una cadena dentro de un archivo, y `attrib -h archivo` quita el atributo de oculto.
+**Rutas absolutas y relativas con `cd`.** Una ruta **absoluta** empieza en la raíz de la unidad (`\Users\admin\INFORMATICA`) y vale desde cualquier carpeta. Una ruta **relativa** parte de la carpeta actual:
+
+| Orden | Qué hace |
+|---|---|
+| `cd INFORMATICA` | Entra en una subcarpeta de la carpeta actual (ruta relativa). |
+| `cd ..` | Sube un nivel. |
+| `cd ..\..` | Sube dos niveles de una vez. |
+| `cd \Users\admin\INFORMATICA\FPB1` | Va a esa carpeta desde cualquier sitio (ruta absoluta). |
+| `cd \` | Va a la raíz de la unidad. |
+
+Las rutas absolutas no sirven solo para `cd`, valen en cualquier orden: `type \Users\admin\INFORMATICA\fichero1.txt` muestra un archivo que está en otra carpeta, y `ren \Users\admin\INFORMATICA\SMR1\doc1.txt NuevoDoc2.doc` lo renombra sin entrar en su carpeta (en `ren`, el nombre nuevo va **sin ruta**).
+
+**Copiar con comodines.** `copy` copia solo archivos, **no subcarpetas**. Con comodines se eligen varios a la vez, y si no hay ninguno que coincida da error:
+
+```powershell
+copy INFORMATICA\FPB1\FPB2\*.txt PrincipalBackupTextos\
+copy INFORMATICA\FPB1\*.* PrincipalBackupTextos\
+```
+
+La primera copia todos los `.txt` de esa carpeta a `PrincipalBackupTextos`. La segunda falla con **El sistema no puede encontrar el archivo especificado** porque `FPB1` solo contiene una subcarpeta y ningún archivo. Para copiar un árbol completo se usa `xcopy /E /I origen destino`: `/E` incluye subcarpetas (también las vacías) e `/I` indica que el destino es una **carpeta**, para que no pregunte si es archivo o carpeta.
+
+**Atributos con `attrib`.** Sin parámetros muestra los atributos de los archivos de la carpeta. Con `+` se activa un atributo y con `-` se quita:
+
+| Atributo | Letra | Efecto |
+|---|:-:|---|
+| Solo lectura | `r` | El archivo no se puede modificar ni borrar sin quitar antes el atributo. |
+| Oculto | `h` | No aparece en `dir` ni en el Explorador (salvo `dir /ah` o **Mostrar elementos ocultos**). |
+| Archivo | `a` | Marca que el archivo ha cambiado desde la última copia de seguridad. |
+| Sistema | `s` | Archivo del sistema, tratado como oculto por defecto. |
+
+```powershell
+attrib +h +r tema1.txt
+dir /ah
+attrib
+attrib -h -r tema1.txt
+```
+
+Tras `+h +r`, `dir` ya **no muestra** el archivo; `dir /ah` sí. Los comodines permiten ocultar varios a la vez: `attrib +h *.*`.
+
+> **Importante:** Un archivo **oculto** solo admite cambios de atributos si se indica también `-h`. Si se intenta `attrib -r tema1.txt` o `attrib -a tema1.txt` sobre un archivo oculto, `attrib` responde **El archivo oculto no se restablece** y no hace nada. La forma correcta de volver a mostrarlo es `attrib -h tema1.txt` (y `-r` si también es de solo lectura).
+
+**Buscar texto con `find`.** `find "texto" archivo` muestra las líneas del archivo que contienen ese texto. Si no hay ninguna coincidencia, solo escribe la cabecera con el nombre del archivo:
+
+| Opción | Descripción |
+|---|---|
+| `/i` | No distingue mayúsculas de minúsculas (**por defecto sí las distingue**). |
+| `/n` | Antepone el número de línea. |
+| `/c` | Muestra solo **cuántas** líneas coinciden. |
+| `/v` | Muestra las líneas que **no** contienen el texto. |
+
+```powershell
+find "sistemas" tema1.txt
+find /i /n "TEMA" tema1.txt
+```
 
 Los **comodines** `*` (cualquier texto) y `?` (un carácter) sirven para elegir varios archivos: `del *.tmp`. Las rutas con espacios van entre **comillas**: `cd "C:\Program Files"`. Para ayuda, `comando /?`.
 

@@ -44,7 +44,7 @@ Es el sistema de escritorio más extendido y la base de la mayoría de los equip
 
 | | Documento | De qué trata | Estado |
 |:-:|---|---|:-:|
-| 00 | [Instalación de Windows 11: creación de la plantilla](./apuntes/00_Instalacion_de_Windows_11.md) | Creación de la plantilla en VirtualBox: máquina virtual, instalación, configuración inicial sin Internet, optimización con `gpedit.msc`, Guest Additions, instantánea y cortafuegos para permitir el ping. | Disponible |
+| 00 | [Instalación de Windows 11: creación de la plantilla](./apuntes/00_Instalacion_de_Windows_11.md) | Creación de la plantilla en VirtualBox: máquina virtual, instalación, configuración inicial sin Internet, optimización con `gpedit.msc`, Guest Additions, cortafuegos para permitir el ping y Sysprep con archivo de respuestas (SID, generalizar y clonar la plantilla). | Disponible |
 | 01 | [Windows como sistema propietario](./apuntes/01_Windows_Como_Sistema_Propietario.md) | Software propietario y libre, licencias OEM, Retail y por volumen, activación, evolución hasta Windows 11, fin del soporte de Windows 10 y ediciones. | Disponible |
 | 02 | [Interfaz de Windows 11 y Explorador de archivos](./apuntes/02_Interfaz_y_Explorador_de_Archivos.md) | Escritorio, menú Inicio y menú `Win + X`, Configuración, consolas `.msc`, Explorador, carpetas del sistema, perfil de usuario y variables de entorno (incluido `PATH`). | Disponible |
 

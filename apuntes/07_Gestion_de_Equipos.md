@@ -97,6 +97,8 @@ C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 | `/audit` | Reinicia en modo auditoría para añadir controladores o software antes del OOBE. |
 | `/unattend:archivo.xml` | Aplica un archivo de respuestas para automatizar el OOBE. |
 
+> **Recuerda:** El procedimiento completo para la plantilla de VirtualBox (qué es el SID, archivo de respuestas, instantánea y prueba) está en el tema 00, apartado 7: [Sysprep: preparar la plantilla para clonarla](./00_Instalacion_de_Windows_11.md#7-sysprep-preparar-la-plantilla-para-clonarla).
+
 El flujo habitual con VirtualBox es: preparar la máquina, ejecutar Sysprep con `/generalize /oobe /shutdown`, **no volver a arrancarla** y **clonarla** (o exportarla) para crear los equipos nuevos. Cada clon pasa por el OOBE al encenderse.
 
 > **Captura 07-03** · `imagenes/capturas/tema07/07-03_sysprep.png`

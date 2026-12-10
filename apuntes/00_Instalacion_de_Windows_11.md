@@ -25,6 +25,14 @@
 6. [Permitir el ping desde fuera: el cortafuegos](#6-permitir-el-ping-desde-fuera-el-cortafuegos)
    - [Por qué no responde al ping](#61-por-qué-no-responde-al-ping)
    - [Desactivar el cortafuegos de un perfil](#62-desactivar-el-cortafuegos-de-un-perfil)
+7. [Sysprep: preparar la plantilla para clonarla](#7-sysprep-preparar-la-plantilla-para-clonarla)
+   - [Qué es el SID y por qué hay que generalizar](#71-qué-es-el-sid-y-por-qué-hay-que-generalizar)
+   - [Qué hace Sysprep](#72-qué-hace-sysprep)
+   - [El archivo de respuestas](#73-el-archivo-de-respuestas)
+   - [Pasar el archivo a la máquina virtual](#74-pasar-el-archivo-a-la-máquina-virtual)
+   - [Instantánea antes de ejecutar Sysprep](#75-instantánea-antes-de-ejecutar-sysprep)
+   - [Ejecutar Sysprep](#76-ejecutar-sysprep)
+   - [Probar y dejar la plantilla lista](#77-probar-y-dejar-la-plantilla-lista)
 
 ---
 
@@ -328,3 +336,193 @@ Hay que ser **administrador**. Desde el **Panel de control**, que muestra los pe
 *Captura 024. Personalizar configuración: el cortafuegos desactivado en los perfiles privado y público.*
 
 > **Advertencia:** Con esto quedan permitidas **todas** las conexiones entrantes en **todas** las interfaces que usen el perfil. Hazlo solo en un equipo de laboratorio y en una red aislada, y vuelve a activarlo al terminar la práctica.
+
+---
+
+## 7. Sysprep: preparar la plantilla para clonarla
+
+La máquina ya está instalada y configurada, pero todavía no es una verdadera **plantilla**. Si se **clona** tal cual, cada copia nace con la misma identidad interna que la original y, además, cada una vuelve a hacer todas las preguntas de la primera configuración (país, teclado, usuario, privacidad...). **Sysprep** (*System Preparation Tool*) resuelve las dos cosas: borra la identidad propia del equipo y deja preparado un arranque **desatendido**.
+
+> **Recuerda:** Una plantilla es una máquina que se guarda lista para copiar. Sysprep es el último paso antes de usarla como tal.
+
+### 7.1. Qué es el SID y por qué hay que generalizar
+
+Cada cuenta, grupo y equipo de Windows se identifica internamente por un **SID** (*Security Identifier*, identificador de seguridad), no por su nombre. Los permisos NTFS, por ejemplo, se guardan asociados al SID. Un SID tiene esta forma:
+
+```text
+S-1-5-21-3623811015-3361044348-30300820-1013
+```
+
+| Parte | Significado |
+|---|---|
+| `S-1` | Es un SID, versión 1. |
+| `5` | Autoridad emisora (`5` = NT Authority). |
+| `21` | Indica una cuenta de equipo o dominio. |
+| `3623811015-3361044348-30300820` | Identificador del **equipo** (SID de máquina). Se genera durante la instalación y es único para cada instalación. |
+| `1013` | **RID**: identificador relativo de la cuenta dentro del equipo. |
+
+Los RID ya vienen fijados para algunas cuentas: `500` es el administrador integrado, `501` el invitado y a partir de `1000` están las cuentas que se crean después. El SID del usuario actual se consulta con:
+
+```powershell
+whoami /user
+Get-LocalUser | Select-Object Name, SID
+```
+
+Si se clona una máquina **sin** generalizarla, todas las copias comparten el mismo SID de equipo y, por tanto, las mismas cuentas locales tienen **el mismo SID** en todas ellas. Esto causa problemas reales:
+
+- Un permiso concedido a un usuario local en un equipo sirve también para el usuario del mismo nombre en cualquier clon, porque para Windows es la **misma identidad**.
+- Herramientas de gestión y actualización que identifican cada equipo con un identificador interno (como WSUS o el software de inventario) los confunden entre sí.
+- Los equipos clonados no se admiten como configuración soportada por Microsoft: el único método soportado para duplicar una instalación es **Sysprep con `/generalize`**.
+
+> **Nota:** Que dos equipos tengan el mismo SID de máquina no es, por sí solo, un fallo de seguridad grave dentro de una red de dominio. Aun así, es una mala práctica y las otras identidades internas duplicadas sí causan fallos, por eso la forma correcta es generalizar.
+
+### 7.2. Qué hace Sysprep
+
+El programa está en `C:\Windows\System32\Sysprep\Sysprep.exe`. Se puede ejecutar con su ventana gráfica o con parámetros. En la ventana se elige:
+
+- **Acción de limpieza del sistema:** *Iniciar la configuración rápida (OOBE) del sistema*, que hace que el siguiente arranque sea como el primero.
+- **Generalizar:** marcada. Elimina el SID, los identificadores únicos del equipo y los controladores ligados al hardware.
+- **Opciones de apagado:** *Apagar*, para que la máquina termine apagada y se pueda clonar.
+
+El problema de hacerlo así en Windows 11 es que, tras generalizar, el primer arranque hace **todas las preguntas** de la instalación (región, teclado, red, usuario, ubicación, buscar el dispositivo, diagnóstico...) en **cada clon**. Para evitarlo, se le pasa a Sysprep un **archivo de respuestas** con las contestaciones.
+
+La orden completa tiene estos parámetros:
+
+| Parámetro | Descripción |
+|---|---|
+| `/generalize` | Elimina la información única del equipo (SID, nombre, controladores...). |
+| `/oobe` | Hace que el siguiente arranque ejecute la configuración inicial (*Out-Of-Box Experience*). |
+| `/shutdown` | Apaga el equipo al terminar (alternativas: `/reboot` y `/quit`). |
+| `/unattend:archivo.xml` | Indica el archivo de respuestas que se aplica en el siguiente arranque. |
+
+> **Nota:** Un mismo Windows solo se puede generalizar un número limitado de veces (1001 en las versiones actuales). Por eso se hace una **instantánea antes** y no se ejecuta Sysprep «para probar» sobre la máquina original.
+
+### 7.3. El archivo de respuestas
+
+Un archivo de respuestas es un XML que contesta de antemano las preguntas del asistente. Con él, crear una máquina nueva a partir de la plantilla es un proceso **desatendido**: no se pregunta nada hasta que aparece la pantalla de inicio de sesión. Explicar cómo se elabora (normalmente con el *Administrador de imágenes de sistema* de Windows) queda fuera de este curso, pero se parte de este archivo ya preparado, `Personalizado.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend">
+    <settings pass="specialize">
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <!-- Zona horaria -->
+            <TimeZone>Romance Standard Time</TimeZone>
+            <!-- Nombre del equipo -->
+            <ComputerName>XW10-XX</ComputerName>
+        </component>
+    </settings>
+    <settings pass="oobeSystem">
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <OOBE>
+                <!-- No muestra el contrato de licencia -->
+                <HideEULAPage>true</HideEULAPage>
+                <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+                <!-- No pide crear cuentas de usuario en línea -->
+                <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+                <!-- No muestra el asistente para conectarse a la wifi -->
+                <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+                <!-- En la red local se elige la ubicación Trabajo -->
+                <NetworkLocation>Work</NetworkLocation>
+                <!-- No pregunta por crear un usuario -->
+                <SkipUserOOBE>true</SkipUserOOBE>
+                <!-- No pregunta por el nombre del equipo -->
+                <SkipMachineOOBE>true</SkipMachineOOBE>
+                <!-- Configuración de protección del equipo por defecto -->
+                <ProtectYourPC>3</ProtectYourPC>
+            </OOBE>
+        </component>
+    </settings>
+</unattend>
+```
+
+El archivo tiene dos **pasadas** (`pass`), que son las fases del arranque en las que se aplican los ajustes:
+
+| Pasada | Cuándo se ejecuta | Qué se configura aquí |
+|---|---|---|
+| `specialize` | Al primer arranque de cada copia, antes de la configuración inicial. Es donde se aplica la identidad propia del equipo. | Zona horaria y nombre del equipo. |
+| `oobeSystem` | Durante la configuración inicial (OOBE), justo antes de mostrar el inicio de sesión. | Las pantallas que se ocultan. |
+
+| Ajuste | Descripción |
+|---|---|
+| `TimeZone` | `Romance Standard Time` es la zona horaria de España peninsular (Madrid, París, Bruselas). |
+| `ComputerName` | Nombre que se asigna al equipo. Con `*` Windows genera uno aleatorio, útil para clonar varias máquinas sin repetir nombre. |
+| `HideEULAPage` | No muestra la licencia. |
+| `HideOnlineAccountScreens` | No ofrece iniciar sesión con una cuenta de Microsoft. |
+| `HideWirelessSetupInOOBE` | No muestra el asistente de wifi. |
+| `NetworkLocation` | Perfil de red inicial: `Work` equivale al perfil **Privado**. |
+| `SkipUserOOBE` y `SkipMachineOOBE` | Se saltan las pantallas de usuario y de equipo. |
+| `ProtectYourPC` | Configuración de protección: `1` recomendada, `2` solo actualizaciones, `3` no configurar. |
+
+> **Importante:** El nombre `XW10-XX` es un ejemplo: cámbialo por el que quieras para tu plantilla o usa `*`. Si dejas el mismo nombre fijo, todos los clones se llamarán igual y habrá que renombrarlos a mano.
+
+> **Nota:** El archivo original se escribió para Windows 10 y se reutiliza en Windows 11. Algunos de sus ajustes (por ejemplo `SkipUserOOBE` y `SkipMachineOOBE`) están marcados como obsoletos en las versiones modernas y pueden ignorarse, sin que eso impida que el resto funcione.
+
+> **Advertencia:** La declaración `<?xml ...?>` debe ser **lo primero** del archivo. Si se escribe un comentario antes, un analizador estricto puede considerar el XML inválido; por eso aquí se ha puesto el comentario de cabecera en otra parte o se ha eliminado.
+
+### 7.4. Pasar el archivo a la máquina virtual
+
+La plantilla no tiene Internet, así que el archivo se descarga en el equipo real y se pasa a la máquina virtual. Como ya están instaladas las **Guest Additions**, basta con arrastrarlo, pero primero hay que habilitar esa función:
+
+1. En la ventana de la máquina virtual, se abre el menú **Dispositivos**.
+2. Se elige **Arrastrar y soltar** y se marca **Bidireccional**.
+3. Se arrastra `Personalizado.xml` desde el escritorio del equipo real al escritorio de la máquina virtual.
+
+> **Nota:** En los comandos siguientes se supone que el archivo está en el escritorio del usuario, es decir, en `C:\Users\usuario\Desktop\Personalizado.xml`. Si tu usuario se llama de otra forma, cambia la ruta.
+
+### 7.5. Instantánea antes de ejecutar Sysprep
+
+Antes de ejecutar nada, se toma una **instantánea**. Una instantánea guarda el estado de la máquina virtual en ese momento, y permite volver a él cuando se quiera. Es imprescindible, porque Sysprep **modifica la máquina de forma irreversible**: después ya no es la instalación que se había configurado.
+
+1. En la ventana de la máquina virtual, se abre **Máquina** y se elige **Tomar instantánea...** (`Host + T`).
+2. Se escribe un nombre, por ejemplo `Antes de Sysprep`, y una descripción, como `Windows 11 instalado y optimizado. Preparado para hacer el Sysprep`.
+
+> **Importante:** Sin esta instantánea, si Sysprep falla o se quiere cambiar algo de la plantilla, habría que instalar Windows desde cero.
+
+### 7.6. Ejecutar Sysprep
+
+Se abre una consola **como administrador** y se ejecuta Sysprep con el archivo de respuestas:
+
+```powershell
+cd C:\Windows\System32\Sysprep
+.\sysprep.exe /generalize /oobe /shutdown /unattend:"C:\Users\usuario\Desktop\Personalizado.xml"
+```
+
+```text
+Microsoft Windows [Versión 10.0.22621.525]
+(c) Microsoft Corporation. Todos los derechos reservados.
+
+C:\Users\usuario>cd C:\Windows\System32\Sysprep
+
+C:\Windows\System32\Sysprep>sysprep.exe /generalize /oobe /shutdown /unattend:"C:\Users\usuario\Desktop\Personalizado.xml"
+```
+
+Aparece una ventana *Sysprep está trabajando...* con el mensaje *Procesando la fase de generalización de complementos de Sysprep...*, y al terminar **la máquina se apaga**.
+
+> **Nota:** Se ejecuta desde la carpeta de Sysprep porque ahí está el programa. En CMD se escribe `sysprep.exe ...` y en PowerShell hay que anteponer `.\`.
+
+Si Sysprep falla, el motivo se encuentra en el registro `C:\Windows\System32\Sysprep\Panther\setuperr.log`.
+
+### 7.7. Probar y dejar la plantilla lista
+
+La primera vez solo se **comprueba** que todo funciona. Se enciende la máquina: el proceso posterior a Sysprep se hace **sin preguntas** (aparece *Preparando*) hasta llegar a la pantalla de inicio de sesión, con la cuenta que existía antes de generalizar (en el ejemplo, `usuario`).
+
+Con la comprobación hecha, se deja la plantilla preparada para su uso:
+
+1. Se **restaura la instantánea** `Antes de Sysprep` (en el Administrador de VirtualBox, se selecciona la instantánea y se pulsa **Restaurar**). Así se vuelve a la máquina **sin generalizar**, con su SID.
+2. Se vuelve a ejecutar Sysprep con **la misma orden** de antes. La máquina se apaga.
+3. En la configuración de la máquina, **Sistema > Placa base**, se **desmarca Disco duro** en el orden de arranque. Así no se arranca por error y no se consume la generalización: **a partir de aquí la plantilla no se enciende**, solo se **clona**.
+
+> **Advertencia:** Si se enciende la plantilla después del segundo Sysprep, se ejecutará la configuración inicial y dejará de estar generalizada. Para trabajar, se clona la máquina y se enciende **el clon**.
+
+```mermaid
+flowchart LR
+    A["Windows 11 instalado y configurado"] --> B["Instantánea<br/>Antes de Sysprep"]
+    B --> C["Sysprep /generalize<br/>(prueba)"]
+    C --> D["Arranque sin preguntas<br/>(comprobación)"]
+    D --> E["Restaurar la instantánea"]
+    E --> F["Sysprep /generalize<br/>(definitivo)"]
+    F --> G["Plantilla apagada<br/>Se clona, no se enciende"]
+```
+
+> **Recuerda:** Cada clon tiene un **SID nuevo**, que se genera en su primer arranque. Se puede comprobar con `whoami /user` en dos clones distintos: el bloque central del SID es diferente.
